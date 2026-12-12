@@ -1,3 +1,4 @@
+import { addFrontier } from './frontier.mjs';
 import { auditIndex } from './portrait-evidence.mjs';
 import { embedInverse, dataDescription } from './inverse.mjs';
 import { simulator, questions } from './simulator.mjs';
@@ -55,7 +56,7 @@ function projectNav(project, view, catalogIds = '') {
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
     `<a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
-    : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}#explore">Explore</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
+    : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}docs/frontier.html#viewer">Shape lab</a><a href="${overview}#explore">Atlas</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
     <span aria-hidden="true">/</span>${directory}${quick}</nav>`;
@@ -144,6 +145,7 @@ try {
       const article = /<h1[ >]/.test(html) ? html : '<h1>' + escape(title) + '</h1>' + html;
       let content = overview ? await withProjectFigures(article,p,output,cache,illustrations) : article;
       if (overview && p.repo === 'chaos-attractor-lab') content = await addAtlas(content,p,cache,output);
+      if (p.repo === 'chaos-attractor-lab' && path === 'docs/frontier.md') content = await addFrontier(content,p,cache,output);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/attraction-audit.md') content = await auditIndex(content,p,cache);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}

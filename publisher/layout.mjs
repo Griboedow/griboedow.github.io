@@ -66,6 +66,7 @@ ${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type=
 ${chaos && (projectOverview || url.endsWith('/docs/attraction-audit.html')) ? '<link rel="stylesheet" href="/assets/portrait-filter.css">' : ''}
 ${chaos && url.endsWith('/docs/attraction-audit.html') ? '<script type="module" src="/audit.js"></script>' : ''}
 ${chaos && url.endsWith('/docs/atlas-lace.html') ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/cube-pair.js"></script>' : ''}
+${chaos && url.endsWith('/docs/frontier.html') ? '<link rel="stylesheet" href="/assets/frontier.css"><script type="module" src="/frontier.js"></script>' : ''}
 ${chaos && projectOverview ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/atlas.js"></script>' : ''}
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}

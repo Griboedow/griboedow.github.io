@@ -5,6 +5,7 @@ import sanitizeHtml from 'sanitize-html';
 import { catalogUrl, documentUrl, projectUrl, names, site } from './layout.mjs';
 import { featured } from './featured.mjs';
 import { grid } from '../static/cube-pair.js';
+import { families } from '../static/frontier-models.js';
 import { portraitSource } from './project-figures.mjs';
 
 // Check the deployed layout without fetching an external host or modifying dist.
@@ -166,6 +167,44 @@ for (const file of files) {
 const home = pages.get('/');
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
+const shapeLab = chaosOverview + 'docs/frontier.html';
+const labPage = pages.get(shapeLab);
+const labLinks = new Set(chaos.links.map(({value})=>new URL(value,site+chaosOverview).href)
+  .filter(url=>url.startsWith(site+shapeLab+'?family=') && url.endsWith('#viewer')));
+if (!['viewer','fr-proof','fr-range','fr-view','fr-bits'].every(id=>labPage?.ids.has(id)) ||
+    !['frontier.js','frontier-models.js','assets/frontier.css','assets/frontier-returns.json',
+      'assets/frontier-basins.json'].every(f=>files.has(f))) {
+  problems.add('Incomplete shape lab or missing portrait links');
+}
+for(const [field,cases] of Object.entries({shells:[1,54], linked:[1,7], cables:[5,27], combs:[1,2],
+                                          volume:[1,2], rotor:[32,256], loops:[2]})) {
+  for (const id of cases) {
+    const link=site+shapeLab+'?family='+field+'&case='+id+'#viewer';
+    if (!labLinks.has(link)) problems.add('Missing shape link '+link);
+  }
+}
+for(const [field,design] of Object.entries(families)) {
+  const rows = design.rows.length ? design.rows :
+    JSON.parse(await readFile(join(dist,'assets/frontier-'+(field==='precision'?'returns':'basins')+'.json'),'utf8'));
+  const ids = new Set(rows.map(r=>r.id));
+  if (!pages.has(chaosOverview+'docs/'+design.proof+'.html') || !ids.has(design.first) || ids.size!==rows.length) {
+    problems.add('Invalid shape lab settings for '+field);
+  }
+  for(const row of rows) {
+    if (!design.describe(row).name) problems.add('Missing shape name for '+field+' '+row.id);
+    if (field==='loops') {
+      const counts=row.turns.map(t=>t.reduce((a,b)=>a+b,0));
+      if(counts[0]!==[0,4,2,6,2,4,2,4][row.id-1] || counts[1]!==[0,4,2,6,2,2,4,4][row.id-1]) {
+        problems.add('Wrong reversal counts for loop '+row.id);
+      }
+    }
+    if (!design.sample) continue;
+    const xyz = design.sample(row.id,1536);
+    if (xyz.length!==4608 || !xyz.every(Number.isFinite) || xyz.every(n=>n===xyz[0])) {
+      problems.add('Invalid coordinates for '+field+' '+row.id);
+    }
+  }
+}
 const cases = JSON.parse(await readFile(join(dist,'assets/atlas.json'),'utf8'));
 const trials = JSON.parse(await readFile(join(dist,'assets/atlas-trials.json'),'utf8'));
 const published = new Set(cases.rows.concat(trials).map(row=>row.id));

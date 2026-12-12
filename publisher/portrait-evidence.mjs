@@ -66,6 +66,18 @@ export async function annotatePortraits(project, cache, cards) {
       card.keywords += ' ' + card.explore.map(p => p.name).join(' ');
       card.cases = [{ panels: entry.panels.map(p => p.label), attraction: 'proved', chaos: 'proved',
         attractionLabel: id === 'atlas-lace' ? 'Section of an attractor' : null }];
+    } else if (entry && id.startsWith('frontier-')) {
+      const field = id.slice('frontier-'.length);
+      const viewer = project.entries.get('docs/frontier.md').url;
+      card.evidence = project.entries.get(entry.report).url;
+      card.explore = entry.panels.map(({label}) => ({
+        id: field + '-' + label, label, name: entry.title + ' · Case ' + label,
+        view: viewer + '?family=' + field + '&case=' + label + '#viewer'
+      }));
+      card.cases = [{ panels: entry.panels.map(p => p.label),
+        attraction: field === 'rotor' ? 'trapped' : 'proved',
+        attractionLabel: ['linked','cables'].includes(field) ? 'Section of an attractor' : null,
+        chaos: field === 'rotor' ? 'entropy' : 'proved' }];
     } else if (record?.role === 'diagnostic') {
       card.diagnostic = true;
     }

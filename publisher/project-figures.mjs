@@ -79,7 +79,7 @@ function portraitNavigation(html, cards) {
     if (!card) return figure;
     const evidence = card.evidence ? `<a href="${escape(card.evidence)}">Case evidence</a>` : '';
     const cases = (card.explore || []).map(p =>
-      `<a href="?case=${encodeURIComponent(p.id)}#explore" title="${escape(p.name)}">Explore Case ${escape(p.label)}</a>`).join('');
+      `<a href="${p.view ? escape(p.view) : '?case='+encodeURIComponent(p.id)+'#explore'}" title="${escape(p.name)}">Explore Case ${escape(p.label)}</a>`).join('');
     return `${figure}<div class="portrait-return">${cases}${evidence}<a href="#portrait-gallery">Back to gallery</a></div>`;
   });
 }
@@ -160,7 +160,8 @@ async function portraitGallery(readme, project, output, cache) {
   const firstChapter = /<h2 id="([^"]+)">/.exec(body)?.[1];
   const hasIndex = body.includes('<h2 id="research-index">');
   const contents = `<nav class="readme-contents" id="contents" aria-label="Contents"><strong>Contents</strong>
-    <a href="#explore">Explore attractors</a>
+    <a href="docs/frontier.html#viewer">Shape lab</a>
+    <a href="#explore">Attractor atlas</a>
     <a href="#portrait-gallery">Portrait gallery</a>
     ${firstChapter ? `<a href="#${firstChapter}">Models and equations</a>` : ''}
     ${hasIndex ? '<a href="#research-index">Research index</a>' : ''}</nav>`;
