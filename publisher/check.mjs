@@ -429,8 +429,9 @@ if (!pages.get(lab)?.ids.has('simulate') || !pages.get(lab)?.ids.has('commands')
 }
 const front = await readFile(join(dist,fileAt(new URL(chua,site))), 'utf8');
 const chuaLayerIntro = front.indexOf('id="from-one-orbit-to-a-layer"');
+const layerFigure = front.indexOf('src="/assets/chua/chua-layer.svg"');
 const examplesStart = front.indexOf('id="reading-the-atlas"');
-if (chuaLayerIntro < 0 || examplesStart <= chuaLayerIntro || front.indexOf('id="explore"') <= examplesStart) {
+if (chuaLayerIntro < 0 || layerFigure <= chuaLayerIntro || examplesStart <= layerFigure || front.indexOf('id="explore"') <= examplesStart) {
   problems.add('The atlas should introduce layers before the interactive examples');
 }
 const schema = JSON.parse(front.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || '{}');

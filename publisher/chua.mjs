@@ -10,6 +10,7 @@ import { prefetchSourceFiles } from './sources.mjs';
 export async function chuaFigures(project, cache, output) {
   const plots = [...project.files].filter(p => /^docs\/assets\/chua-layer-cards\/(?:[AESP]\d\d|overview)\.png$/.test(p));
   const charts = ['errors', 'branch'].map(name => 'results/chua-layer-forecast/' + name + '.svg');
+  charts.push('docs/assets/chua-layer.svg');
   await prefetchSourceFiles(cache, project, [...plots, ...charts]);
   const folder = join(output, 'assets', 'chua');
   await mkdir(folder, {recursive:true});

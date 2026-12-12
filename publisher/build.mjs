@@ -102,6 +102,7 @@ function projectNav(project, view, catalogIds = '') {
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
     `<a href="${overview}docs/README.html">Study guide</a>
+     <a href="${overview}#from-one-orbit-to-a-layer">What is a layer?</a>
      <a href="${overview}results/chua-global/README.html#global">Compare layers</a>
      <a href="${overview}results/chua-global-width/README.html#global-width">Widths</a>
      <a href="${overview}docs/chua-simulator.html">Simulator</a>
