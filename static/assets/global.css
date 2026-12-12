@@ -71,3 +71,11 @@
 #global .g-custom input{display:block;width:100%;margin:.3rem 0;padding:.6rem;box-sizing:border-box;font:1rem/1.3 monospace}
 #global .g-bound{margin:.8rem 0}
 #global .g-bound .g-links{max-height:12rem;overflow:auto}
+#global .g-witness{display:block;padding:.65rem var(--g-pad) 0;font-size:.92rem;font-weight:550}
+
+@media(max-width:550px) {
+  #global .g-fields {grid-template-columns:minmax(0,1fr) 2.8rem;align-items:center}
+  #global .g-fields label {grid-column:1}
+  #global .g-fields .g-swap {grid-column:2;grid-row:1/3;transform:rotate(90deg)}
+}
+#global .g-family {font-size:.87rem;background:#edf5f2;padding:.65rem var(--g-pad)}

@@ -17,6 +17,7 @@ export function invert(row) {
     row.coefficients.slice().reverse().map(([k,v]) => [-k || 0, v]) : null
   const out = {...row, word, left:row.right, right:row.left, coefficients}
   if (typeof row.outward==='string') out.outward=invertWord(row.outward)
+  if (row.mixed) out.mixed=row.mixed.slice().reverse()
   return out
 }
 
@@ -28,19 +29,25 @@ export function mismatch(a,b) {
   if (a.outward!=null && b.outward!=null && a.outward!==b.outward) return 'outward'
   if (a.coefficients?.length && b.coefficients?.length &&
       JSON.stringify(a.coefficients) !== JSON.stringify(b.coefficients)) return 'Jones'
+  if (a.mixed && b.mixed && JSON.stringify(a.mixed)!==JSON.stringify(b.mixed)) return 'mixed'
+  if (a.ratio!=null && b.ratio!=null && a.ratio!==b.ratio) return 'ratio'
+  if (a.excludes?.includes(b.id) || b.excludes?.includes(a.id)) return 'barrier'
   return null
 }
 
-export function compare({words,aliases=[]},a,b,mirror=true) {
+export function compare({words,aliases=[],paths=[]},a,b,mirror=true) {
   if (!Object.hasOwn(words,a) || !Object.hasOwn(words,b)) throw Error('Unknown record ID.')
   const direct = mismatch(words[a],words[b])
   const inverted = mirror ? mismatch(words[a],invert(words[b])) : null
   const alias = aliases.find(r => (r.card===a && r.word===b) || (r.card===b && r.word===a))
+  const path = paths.find(r => (r.a===a && r.b===b) || (r.a===b && r.b===a))
   let result = direct && (!mirror || inverted) ? 'separate' : 'undecided'
   if (a===b) result = 'identical record'
   else if (alias?.sign===1) result = 'same cycle'
   else if (alias?.sign===-1 && mirror) result = 'same up to inversion'
-  return {result,direct,inverted,alias}
+  else if (path?.sign===1) result = 'connected'
+  else if (path?.sign===-1 && mirror) result = 'connected after inversion'
+  return {result,direct,inverted,alias,path}
 }
 
 function power(n) {
@@ -67,13 +74,18 @@ const reasons = {
   word:'The linking numbers agree, but the turns occur in a different cyclic order.',
   J:'The counts of outward crossings through the outer equilibrium planes differ.',
   outward:'The outward crossings occur in a different cyclic order.',
-  Jones:'Different Jones polynomials distinguish the two knots.'
+  Jones:'Different Jones polynomials distinguish the two knots.',
+  mixed:'The crossing counts with the opposite orbit differ.',
+  ratio:'The color equations on the lifted diagrams give different residues.',
+  barrier:'A certified boundary of non-attracting orbits blocks a path between these settings.'
 }
 
 function explain({result,direct,inverted,alias},mirror) {
   if (result==='identical record') return 'Both fields select the same catalogue entry.'
   if (result==='same cycle') return 'Both records use the same verified orbit at the same β.'
   if (result==='same up to inversion') return 'The records select opposite members of one verified inversion pair at the same β.'
+  if (result==='connected') return 'A verified path of attracting cycles joins these two distinct values of β.'
+  if (result==='connected after inversion') return 'A verified path joins the first cycle to the opposite of the second at a different β.'
   if (result==='separate') {
     if (!mirror) return reasons[direct]
     if (direct===inverted) return reasons[direct] + ' This also holds after inversion.'
@@ -115,6 +127,11 @@ function drawWord(parent,label,row) {
   const jones = node(item,'div','','g-jones')
   node(jones,'span','Jones polynomial ')
   node(jones,'span',polynomial(row.coefficients))
+  if (row.ratio!=null) {
+    const test=node(item,'div','','g-jones')
+    node(test,'span','Lifted determinant ratio')
+    node(test,'span',String(row.ratio))
+  }
 }
 
 export function pairURL(href,a,b,mirror) {
@@ -139,7 +156,32 @@ export function crossingBounds(input,words) {
     return doubled.includes(pattern) || doubled.includes(reflected)
   })
   const symmetric=J%2===0 && pattern.slice(0,J/2)===reflected.slice(J/2)
-  return {J,period:64*J,peaks:34*J-1,switches:2*J,symmetric,candidates}
+  return {J,period:59*J,peaks:Math.floor((63*J-1)/2),switches:2*J,symmetric,candidates}
+}
+
+// In a mixed word the first visit can carry five marks, the last
+// carries one, and every intervening visit carries at most four.
+export function minSwitches(word) {
+  const change=Array.from(word).findIndex((c,i)=>c!==word[(i+word.length-1)%word.length])
+  const rotated=word.slice(change)+word.slice(0,change)
+  if (word.length<3) return null
+  if (change===-1) return 2*Math.max(2,Math.ceil(word.length/4))
+  const runs=rotated.match(/L+|R+/g)
+  if (runs.some(run=>run.length<2)) return null
+  return 2*runs.reduce((sum,run)=>sum+Math.max(2,Math.ceil((run.length+2)/4)),0)
+}
+
+// Return an explicit witness, including disagreements with zero entries.
+export function mixedWitness(a,b) {
+  for (let t=0;t<2;t++) {
+    const left=new Map(a.mixed[t].map(([i,j,c])=>[i+','+j,c]))
+    const right=new Map(b.mixed[t].map(([i,j,c])=>[i+','+j,c]))
+    for (const key of new Set([...left.keys(),...right.keys()])) {
+      const x=left.get(key)??0,y=right.get(key)??0
+      if (x!==y) return {key,x,y,side:t?'below':'above'}
+    }
+  }
+  return null
 }
 
 function customPattern(host,words) {
@@ -152,8 +194,18 @@ function customPattern(host,words) {
       return
     }
     const {J,period,peaks,switches,symmetric,candidates}=info
+    const lower=minSwitches(field.value.toUpperCase().replace(/\s/g,''))
+    if(lower===null) {
+      node(result,'strong','Impossible for a strictly attracting cycle in this box. '+(J<3?
+        'At least three outward crossings are required.':'Every cyclic run in a two-sided word must have at least two letters.'))
+      node(result,'a',' See the proof.').href='../chua-stopping/README.html'
+      return
+    }
     node(result,'strong','J = '+J+' · Period below '+period)
-    node(result,'div',J+' to '+peaks+' peaks and at most '+switches+' switches anywhere on the layer.')
+    const range=lower===switches?'exactly '+switches:lower+' to '+switches
+    node(result,'div',J+' to '+peaks+' peaks and '+range+' switches anywhere on the layer.')
+    if(lower===switches) node(result,'div','Every exterior visit has exactly one mark. Diode grazing is impossible on the whole layer.')
+    else node(result,'div','At most '+(J-lower/2)+' grazings and '+(2*J)+' total diode contacts.')
     if(!symmetric) node(result,'div','The second half cannot be the inversion of the first. Central symmetry is ruled out.')
     node(result,'div',candidates.length+' records match the cyclic sequence, including inverse partners. Matching does not establish a connection.','g-note')
     const links=node(result,'div','','g-links')
@@ -188,14 +240,14 @@ function start(host,data) {
       <summary>Check a crossing sequence of your own</summary>
       <p>For one least period, write L when x drops below the negative equilibrium level and R when it rises above the positive one. On the classical scan these levels are −1.5 and +1.5.</p>
       <label>Outward crossings
-        <input type="text" name="crossings" value="LLLLL RRRRR" spellcheck="false" autocomplete="off">
+        <input type="text" name="crossings" value="LLRR LLRR LLRR" spellcheck="false" autocomplete="off">
       </label>
       <div class="g-bound" aria-live="polite"></div>
       <small>Bounds assume a primitive strict sink in the atlas box. The sequence alone cannot prove existence.</small>
     </details>
     <div class="g-links">
       <a href="../chua-infinite-components/WORD.html">Voltage and linking</a><a href="../chua-separation/README.html">Pair tests</a>
-      <a href="../chua-rotation/README.html">Crossing proof</a>
+      <a href="ITINERARY.html">Bounds on peaks, switches and grazings</a>
       <a href="../chua-global-width/README.html">Measure a window</a>
       <a href="../chua-design/README.html#design">Find settings</a>
     </div>`
@@ -206,7 +258,7 @@ function start(host,data) {
   $('.g-count').textContent = ids.length+' records'
   const options = $('datalist')
   for (const id of ids) options.append(new Option(id,id))
-  const examples = [['K25','K29'],['A01','A04'],['P75','K75'],['E09','E12']]
+  const examples = [['K25','K29'],['A01','A04'],['A01','S08_CRLLLLLLLL'],['S08_CRLLLLLLL','S08_CRLLLLRRL'],['E09','E12'],['E06','K4'],['P75','K75']]
   const alias = aliases.find(r => r.card==='A04') || aliases[0]
   if (alias) examples.push([alias.card,alias.word])
   for (const [a,b] of examples) {
@@ -220,6 +272,7 @@ function start(host,data) {
   const titles = {
     'identical record':'Same record', 'same cycle':'Same cycle',
     'same up to inversion':'Same up to inversion',
+    connected:'Same component', 'connected after inversion':'Connected after inversion',
     separate:'Separate components', undecided:'Undecided'
   }
   function render(change=true) {
@@ -247,13 +300,49 @@ function start(host,data) {
     node(status,'strong',titles[result.result])
     node(status,'div',explain(result,canInvert))
     node(status,'small','Scope · Primitive, strictly attracting cycles in the four-dimensional atlas box.')
+    const tests=[
+      [result.direct,words[b],'Direct'],
+      [result.inverted,result.inverted ? invert(words[b]):null,'Inverted']
+    ]
+    for(const [reason,other,label] of tests) {
+      if(reason!=='mixed') continue
+      const {key,x,y,side}=mixedWitness(words[a],other)
+      node(proof,'div',label+' · '+side+' the partner at arcs ('+key+') · '+x+' versus '+y,'g-witness')
+    }
+    const links={mixed:['Compare partner crossings','../chua-partner/README.html'],
+      ratio:['Read the determinant proof','../chua-self/README.html'],
+      barrier:['Check the isolating boundary','../chua-join/BARRIERS.html'],
+      Jones:['Check the knot certificates','../chua-extended-knots/README.html']}
+    for(const reason of new Set(tests.map(t=>t[0]))) {
+      if(!links[reason]) continue
+      const [text,href]=links[reason]
+      node(proof,'a',text,'g-witness').href=href
+    }
+    if(result.path && result.result.startsWith('connected'))
+      node(proof,'a','Check the path between the two β values','g-witness').href='../chua-join/README.html'
+    const tagged=new Set()
+    for(const id of new Set([a,b])) {
+      const siblings=[...aliases.map(r=>({a:r.card,b:r.word,sign:r.sign})),...data.paths]
+        .filter(r=>(r.a===id||r.b===id)&&(canInvert||r.sign===1))
+        .map(r=>r.a===id?r.b:r.a)
+      for(const other of siblings) {
+        if([a,b].includes(other)) continue
+        const more=node(proof,'div',id+' shares a component with ','g-family')
+        node(more,'a',other).href=pairURL(location.href,id,other,canInvert).href
+      }
+      const chart=[id,...siblings].find(k=>data.windowIDs.includes(k))
+      if(chart&&!tagged.has(chart)) {
+        node(proof,'a','Verified β window for '+chart,'g-witness').href='../chua-global-width/README.html?layer='+chart+'#windows'
+        tagged.add(chart)
+      }
+    }
     drawWord(proof,a,words[a])
     drawWord(proof,b,words[b])
     if (canInvert) {
       const transformed=invert(words[b])
       const more=node(proof,'details','')
       node(more,'summary','Check the inversion of '+b)
-      node(more,'div','Inversion exchanges L and R, keeps time running forward and replaces x by 1/x in the Jones polynomial.','g-note')
+      node(more,'div','Inversion exchanges L and R, keeps time running forward swaps the two partner tables and replaces x by 1/x in the Jones polynomial.','g-note')
       drawWord(more,b+' · inverted',transformed)
     }
     if (result.alias?.beta) {

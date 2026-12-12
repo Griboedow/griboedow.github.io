@@ -16,3 +16,19 @@
 #global-width .w-stats b,#global-width input{display:block;width:100%;margin:.3rem 0;color:#153e44;accent-color:#145e57;font-variant-numeric:tabular-nums}
 #global-width input{min-height:32px}
 #global-width .w-law{font-weight:600}
+#global-width .w-choices{align-items:flex-end}
+#global-width :is([name=period],[name=peaks]){font:600 1rem var(--sans);width:10rem;padding:.52rem;border:1px solid #759e98;border-radius:.38rem;margin-bottom:0;min-height:44px;box-sizing:border-box}
+#global-width .w-prediction{background:#edf5f2;padding:1rem;border-radius:.5rem;font-variant-numeric:tabular-nums}
+#global-width .w-prediction div+div{margin-top:.65rem}
+#global-width .w-prediction b{display:block;color:#154847}
+#global-width .w-prediction button{margin-top:.65rem}
+
+#global-width .w-prediction button+div{margin-top:1rem}
+#global-width .w-choices:has([name=peaks]){margin-bottom:0}
+#global-width .w-choices:has([data-period]){margin-top:.65rem;align-items:center}
+#global-width .w-choices label:has(input){flex:1;min-width:7rem}
+#global-width .w-choices label input{width:100%}
+#global-width select {padding:.6rem;max-width:100%;font:inherit;background:white;color:#153e44;border:1px solid #759e98;border-radius:.4rem}
+#global-width .w-limits{font-variant-numeric:tabular-nums;background:#edf5f2;padding:.8rem;margin:.75rem 0;border-radius:.4rem}
+#global-width .w-limits span{display:block;font: .9rem/1.6 monospace}
+#global-width .w-limits span+strong{display:block;margin-top:.5rem}

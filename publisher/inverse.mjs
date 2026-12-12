@@ -8,8 +8,8 @@ import { prefetchSourceFiles } from './sources.mjs';
 function verifyPairs(data, audit) {
   const ids = Object.keys(data.words);
   for (const [mode,mirror] of [['selected_members',false],['up_to_inversion',true]]) {
-    const totals = {pairs:0, separated:0, same:0, inverse:0, undecided:0};
-    const keys = {separate:'separated','same cycle':'same','same up to inversion':'inverse',undecided:'undecided'};
+    const totals = {pairs:0, separated:0, same:0, inverse:0, connected:0, connected_inverse:0, undecided:0};
+    const keys = {separate:'separated','same cycle':'same','same up to inversion':'inverse',connected:'connected','connected after inversion':'connected_inverse',undecided:'undecided'};
     for (let i=0; i<ids.length; i++) {
       for (let j=i+1; j<ids.length; j++) {
         const {result} = compare(data,ids[i],ids[j],mirror);
@@ -22,7 +22,7 @@ function verifyPairs(data, audit) {
   }
 }
 
-const tools = {global:'aliases.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
+const tools = {global:'index.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
 
 export async function embedInverse(html, path, project, cache) {
   const name = /^results\/chua-(design|genealogy|signal|global|global-width)\/README\.md$/.exec(path)?.[1];
@@ -30,19 +30,36 @@ export async function embedInverse(html, path, project, cache) {
   let markup = '<div id="' + name + '"></div>';
   if (tools[name]) {
     const file = path.replace('README.md',tools[name]);
-    const words = 'results/chua-separation/words.json';
+    const ranges=['results/chua-join/classical.json','results/chua-symmetric/classical.json'];
+    const settings = 'results/chua-finite-width/settings.json';
     const audit = 'results/chua-global/comparison.json';
-    await prefetchSourceFiles(cache,project,name==='global' ? [file,words,audit] : [file]);
+    await prefetchSourceFiles(cache,project,name==='global' ? [file,audit,...ranges] : name==='global-width' ? [file,settings,...ranges] : [file]);
     let data = JSON.parse((await readSource(cache,project,file)).toString('utf8'));
+    if (name==='global' || name==='global-width') {
+      const intervals={}
+      for(const path of ranges) {
+        const list=JSON.parse((await readSource(cache,project,path)).toString('utf8'));
+        for(const row of list) {
+          if(Object.hasOwn(intervals,row.id)||![row.beta_lower,row.beta_upper,row.width].every(v=>typeof v==='string' && v.startsWith('[')))
+            throw Error('Bad classical interval '+row.id);
+          intervals[row.id]=row
+        }
+      }
+      if(Object.keys(intervals).length!==129) throw Error('Expected 129 full layer windows');
+      if(name==='global') data.windowIDs=Object.keys(intervals);
+      else markup += '<script type="application/json" id="classical-windows">'+JSON.stringify(intervals).replaceAll('<','\\u003c')+'</script>';
+    }
     if (name==='global') {
-      data={words: JSON.parse((await readSource(cache,project,words)).toString('utf8')),aliases:data};
       verifyPairs(data,JSON.parse((await readSource(cache,project,audit)).toString('utf8')));
       const items=Object.values(data.words);
-      if (items.length!==538 || data.aliases.length!==19 ||
-          items.some(r=>r.outward!==r.word || r.J!==r.outward.length || !Number.isInteger(r.J)))
+      if (items.length!==538 || data.aliases.length!==19 || data.paths.length!==5 ||
+          items.some(r=>r.J<3 || r.outward!==r.word || r.J!==r.outward.length || !Number.isInteger(r.J)))
         throw new Error('Invalid Chua layer comparison data');
     }
     if (name==='global-width') {
+      const intervals=JSON.parse((await readSource(cache,project,settings)).toString('utf8'));
+      if (Object.keys(intervals).join(',')!=='54,55,110,151,302') throw Error('Missing strict intervals');
+      markup += '<script type="application/json" id="width-intervals">' + JSON.stringify(intervals).replaceAll('<','\\u003c') + '</script>';
       if (data.map(row=>slices(row).windows.length).join(',')!=='1,2,3,3')
         throw new Error('Unexpected E09 window counts');
       for (const row of data) {
@@ -66,8 +83,15 @@ export async function embedInverse(html, path, project, cache) {
 
 // Cite the very same revision that supplied the page, including its data.
 const distributions = {
-  global:['Global components of attracting cycles in Chua’s circuit','aliases.json','comparison.json','tile.json','mass.json'],
+  global:['Global components of attracting cycles in Chua’s circuit','index.json','aliases.json','comparison.json','tile.json','mass.json'],
+  'finite-width':['Certified beta settings for the single-excursion family','settings.json'],
+  'symmetric':['Isolating charts for symmetric Chua orbits','barriers.json'],
   'global-width':['Stability window widths and overlaps for the E09 family','arcs.json','onsets.json','connections.json'],
+  partner:['Marked crossings of Chua cycles and their inversion partners','partner.json'],
+  self:['Lifted knot diagram invariants for symmetric Chua cycles','ratios.json'],
+  join:['Connections and isolating boundaries for attracting Chua orbits','paths.json','onsets.json','barriers.json','widths.json','classical.json'],
+  'extended-knots':['Jones polynomials of certified Chua orbits','jones.json'],
+  stopping:['Global exclusions and bounds on Chua circuit oscillations','cover.csv','visits.csv'],
   separation:['Crossings, linking words and Jones polynomials for 538 Chua records','words.json'],
   rotation:['Interval checks of the period bound in Chua’s circuit','cover.csv'],
   design:['Chua circuit settings by peak count, symmetry and knot','index.json'],

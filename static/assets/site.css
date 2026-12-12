@@ -96,3 +96,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(max-width:780px){.hero{gap:1.4rem}.hero h1{font-size:clamp(3.5rem,8.5vw,5rem)}}
 @media(max-width:620px){.mast .frame{min-height:3.8rem}.hero{grid-template-columns:1fr;padding-block:2rem}.hero-copy{padding:0}.hero h1{font-size:clamp(3.4rem,14vw,5rem)}.hero .intro{max-width:39ch}.catalog-list{grid-template-columns:1fr}.catalog-filter{align-items:stretch}.catalog-filter label{width:100%}.catalog-filter input{flex:1;min-width:0}.study-head h1,.paper h1{font-size:2.55rem}.paper{font-size:1.09rem}.brand-mark{width:1.65rem;height:1.65rem;font-size:1.55rem}.foot .frame{flex-wrap:wrap;padding-block:1rem}.paper ul,.paper ol{padding-left:1.35rem}}
 @media(max-width:390px){.mast nav{gap:.8rem}.mast a{font-size:.94rem}}
+
+/* Let a long inline expression scroll locally on narrow screens. */
+@media(max-width:640px) {
+  .chua-paper :is(p,li)>span.katex {display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+}

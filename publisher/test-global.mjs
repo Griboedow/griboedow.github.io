@@ -58,7 +58,7 @@ test('the verified alias sign is respected in both directions', () => {
   }
   assert.equal(compare(data,'C','A').result,'same up to inversion')
   assert.equal(compare(data,'A','C',false).result,'separate')
-  // An inverse pair can also have equal available invariants, as for A02.
+  // An inverse pair can also have equal available invariants, without the mixed tables.
   const plain = {symmetric:false,left:8,right:8,word:'LLRR'.repeat(4),coefficients:null}
   const opposite = {words:{A:plain,C:invert(plain)},aliases:data.aliases}
   assert.equal(compare(opposite,'C','A',false).result,'undecided')
@@ -97,7 +97,7 @@ import { slices, leadingTerm } from '../static/chua-global-width.js'
 
 test('outward sequence accepts rotations and inversions without reversing time', () => {
   const rows={A:{J:6,outward:'LLLLRR'},B:{J:6,outward:'LLLRRR'}}
-  assert.deepEqual(crossingBounds('rr llrr',rows),{J:6,period:384,peaks:203,switches:12,symmetric:false,candidates:['A']})
+  assert.deepEqual(crossingBounds('rr llrr',rows),{J:6,period:354,peaks:188,switches:12,symmetric:false,candidates:['A']})
   assert.equal(crossingBounds('rrrlll',rows).symmetric,true)
   assert.equal(crossingBounds('lrl',rows).symmetric,false)
   assert.equal(crossingBounds('K75',rows),null)
@@ -109,4 +109,46 @@ test('union keeps gaps and distinguishes overlap from multiplicity', () => {
   assert.deepEqual(result.segments.map(s=>s.count),[1,2,1,0,1])
   assert.deepEqual(leadingTerm(10),['5.653e-19','5.788e-19'])
   assert.throws(()=>leadingTerm(250))
+})
+import { minSwitches, mixedWitness } from '../static/chua-global.js'
+import { finiteWidth, peakPeriods } from '../static/chua-global-width.js'
+
+test('cyclic run restrictions include the seam and the all-one-side rule', () => {
+  for (const [word,n] of [['L',null],['LL',null],['LLL',4],['RLR',null],['LLRR',8],
+    ['LRRL',8],['LLLLLLLRR',10],['LLRRLLRR',16],['LLLLLLLLL',6]])
+    assert.equal(minSwitches(word),n,word)
+})
+
+test('inversion swaps whole mixed tables and distinguishes a zero entry', () => {
+  const x={...base,mixed:[[[0,6,-1]],[]]}
+  const y={...base,mixed:[[],[[0,6,-1]]]}
+  assert.equal(mismatch(x,y),'mixed')
+  assert.deepEqual(invert(x).mixed,y.mixed)
+  assert.deepEqual(mixedWitness(x,y),{key:'0,6',x:-1,y:0,side:'above'})
+  assert.deepEqual(mixedWitness(y,x),{key:'0,6',x:0,y:-1,side:'above'})
+  assert.equal(mixedWitness(y,y),null)
+  assert.equal(mismatch({...base,ratio:0},{...base,ratio:1}),'ratio')
+  assert.equal(mismatch({...base,id:'a'},{...base,id:'b',excludes:['a']}),'barrier')
+})
+
+test('distinct settings require a path with the right sign',()=>{
+  const data={words:{A:base,B:base,C:invert(base)},paths:[{a:'A',b:'B',sign:1},{a:'A',b:'C',sign:-1}]}
+  assert.equal(compare(data,'B','A',false).result,'connected')
+  assert.equal(compare(data,'C','A',true).result,'connected after inversion')
+  assert.equal(compare(data,'A','C',false).result,'separate')
+})
+
+test('period and peak inversion keep the two parity branches distinct',()=>{
+  for(const p of [53,Infinity,57.5,NaN,1000000001]) assert.throws(()=>finiteWidth(p))
+  for(const k of [130,271,NaN,552.5]) assert.deepEqual(peakPeriods(k),[])
+  assert.deepEqual(peakPeriods(135),[54])
+  assert.deepEqual(peakPeriods(275),[55,110])
+  assert.deepEqual(peakPeriods(755),[151,302])
+  assert.deepEqual(peakPeriods(280),[112])
+  assert.deepEqual(finiteWidth(54),{returns:27,peaks:135,J:108,odd:false,
+    width:['5.5145435e-26','5.5177981e-26'],distance:['3.1050019e-14','3.1059289e-14']})
+  assert.equal(finiteWidth(55).peaks,finiteWidth(110).peaks)
+  assert.equal(finiteWidth(55).odd,true)
+  assert.deepEqual(finiteWidth(151).width,['4.8997681e-68','4.9026598e-68'])
+  assert.match(finiteWidth(1e9).width[1],/e-433518910$/)
 })

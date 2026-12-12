@@ -32,3 +32,9 @@ test('distributions use the exact article revision and must exist',()=>{
   assert.equal(dataDescription(project,'README.md','Example'),undefined)
   assert.throws(()=>dataDescription(project,'results/chua-width/README.md','Example'))
 })
+
+test('certified window filter does not include numerical estimates',()=>{
+  const x={...a,window:'[1.245e-9 +/- 1e-14]'}
+  assert.deepEqual(search([x,b],{window:'on'}),[x])
+  assert.deepEqual(search([x,b],{window:'on',peaks:'100'}),[])
+})

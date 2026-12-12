@@ -31,7 +31,7 @@ export function search(rows,p) {
   const metric=p.order || 'radius'
   const out=[]
   for (let r of rows) {
-    if ((p.peaks && Number(p.peaks)!==r.peaks) || (p.returns && Number(p.returns)!==r.returns) ||
+    if ((p.window && !r.window) || (p.peaks && Number(p.peaks)!==r.peaks) || (p.returns && Number(p.returns)!==r.returns) ||
         (p.sym && p.sym!==String(r.symmetric)) || (p.proof && r.topology!=='certified') ||
         (p.source==='pair' ? r.id!=='P75' && r.id!=='K75' : (p.source && p.source!==r.source)) || (tol && compare(r[p.mode || 'radius'],tol)<0)) continue
     if (p.knot && r.knot!==p.knot) {
@@ -60,6 +60,7 @@ function start(host,rows) {
         <label>Allow errors in<select name="mode"><option value="radius">α, β, m₀ and m₁</option><option value="beta_radius">β alone</option></select></label>
         <label>Required ± error<input name="tol" type="text" maxlength="64" placeholder="e.g. 1e-8" spellcheck="false"></label>
         <label>Rank by<select name="order"><option value="radius">Joint tolerance</option><option value="beta_radius">β tolerance</option><option value="estimate">Estimated width</option></select></label>
+        <label class="d-check"><input type="checkbox" name="window"> Require a certified β window</label>
         <label class="d-check"><input type="checkbox" name="proof"> Require a certified knot diagram with a name</label>
       </form>
       <div class="d-fine">Absolute errors, γ fixed at 0. Tolerances are certified lower bounds. Records from different studies can describe the same cycle.</div>
@@ -125,7 +126,9 @@ function start(host,rows) {
     if (r.topology==='nontrivial') link('Knot proof','../../research/chua_layer_atlas/FOX75.html')
     if (r.radius) link('Tolerance proof','../chua-robust/README.html')
     if (r.id==='P75' || r.id==='K75') link('What happens next?','../chua-contrast/README.html#what-is-born-at-the-lower-endpoint')
-    if (r.window) link('Window proof','../chua-'+(r.peaks===75?'contrast':'width')+'/README.html')
+    link('Compare layers','../chua-global/README.html?a='+r.id+'&b='+r.id+'#global')
+    if (r.window_chart) link('Window endpoints','../chua-global-width/README.html?layer='+r.window_chart+'#windows')
+    else if (r.window) link('Window proof','../chua-'+(r.peaks===75?'contrast':'width')+'/README.html')
     else link('Width estimate','../chua-width/README.html')
     if (!r.radius) link('Source','../chua-'+(r.source==='word'?'word-prediction':'peak-search')+'/README.html')
     const save=node(links,'button','Save JSON')
@@ -160,6 +163,12 @@ function start(host,rows) {
       shown=0
       status.textContent=matches.length ? matches.length+' matching record'+(matches.length===1?'':'s')+' of '+rows.length :
         'No indexed record meets these conditions. This does not exclude other orbits.'
+      if(Number(p.peaks)>=135 && Number(p.peaks)%5===0) {
+        const n=Number(p.peaks)/5
+        const period=n%2&&n>=55?n:2*n
+        const more=node(status,'div','','d-fine')
+        node(more,'a','Check the single-excursion family at '+p.peaks+' peaks').href='../chua-global-width/README.html?p='+period+'#global-width'
+      }
       page()
     } catch (e) {status.textContent=e.message}
   }

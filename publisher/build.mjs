@@ -149,6 +149,21 @@ try {
     await cp(join(source,'LICENSE'),join(assets,'fonts',font + '-LICENSE.txt'));
   }
   await publishSpectrum(slug('Griboedow/chua-cantor-spectrum'));
+  const chuaStudies = slug('Griboedow/chua-gpu-atlas').entries;
+  const descriptions = {
+    'global/README':'Compare any two of 538 attracting Chua cycles. See which orbits share a layer, what separates them, and how to check the proof.',
+    'global/ITINERARY':'Read the diode switching sequence from a voltage trace. Test cyclic words and exclude grazing on entire layers of Chua’s circuit.',
+    'global-width/README':'Calculate a Chua stability window from a peak count or period. Look up certified beta intervals for 129 layers and explore coexistence on one scan.',
+    'finite-width/README':'Predict the width of periodic windows in Chua’s circuit with less than 0.03% relative error for one family from signed period 54 onward.',
+    'symmetric/README':'Explore 186 distinct layers represented by 201 symmetric Chua cycles. Interval continuation separates orbits with the same knot and voltage word.',
+    'partner/README':'A crossing test for an orbit and its opposite distinguishes asymmetric Chua layers from a single period of the voltage signal.',
+    'self/README':'Distinguish periodic orbits in Chua’s circuit by lifting their knot diagrams to a cyclic cover and solving color equations.',
+    'join/WIDTHS':'Compute both stability boundaries of an attracting Chua cycle as the other three circuit parameters change. Includes proofs and downloadable code.',
+    'stopping/README':'A periodic sink in the Chua atlas needs at least three peaks and four switches. See the sharp bounds, sign restrictions and interval proof.'
+  };
+  for (const [path,description] of Object.entries(descriptions)) {
+    chuaStudies.get('results/chua-'+path+'.md').description=description;
+  }
   const illustrations = await createFeaturedImages(projects, output, cache);
   const context = {resolvePage, resolveAttachment, pathType, repoSha:name=>slug(name)?.sha, distDirectory:output};
   for (const p of projects) {
@@ -188,7 +203,7 @@ try {
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/attraction-audit.md') content = await auditIndex(content,p,cache);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}
-      <article class="paper">${content}</article>
+      <article class="paper${p.repo === 'chua-gpu-atlas' ? ' chua-paper' : ''}">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>
       <span> · revision ${p.sha.slice(0,7)}</span></div><a href="${overview ? catalog : projectUrl(p.repo)}">${overview ? 'All studies' : escape(p.title)}</a></aside></div>`;
       const description = entry.description || summary(html,title + ' — ' + p.title);
