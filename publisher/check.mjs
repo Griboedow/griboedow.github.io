@@ -1,4 +1,4 @@
-import { crossing, responses, compatible, cubicResponse, variation } from '../static/hidden-model.js';
+import { crossing, responses, compatible, cubicResponse, variation, waves, informationCost, recoverPoint, angleReadings } from '../static/hidden-model.js';
 import { compare, loops, schedule, witness, familyTest } from '../static/observation-model.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -186,12 +186,46 @@ if (!linksTo(home, spectrumPage+'#levels') ||
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
 const shapeLab = chaosOverview + 'docs/frontier.html';
-for(const [page,control] of [['kick','step'],['pulses','next'],['cubic','push'],['noise','radius']]){
+const observability = chaosOverview+'docs/frontier-observability.html';
+const guide = pages.get(observability);
+if (!guide || !linksTo(chaos,observability) || !linksTo(pages.get(shapeLab),observability) ||
+    !['alias','information','actuator'].every(key=>linksTo(guide,chaosOverview+'docs/frontier-'+key+'.html#experiment'))) {
+  problems.add('Missing observability guide or experiment links');
+}
+for(const [page,...controls] of [
+  ['kick','step'],['pulses','next'],['cubic','push'],['noise','radius'],
+  ['alias','time','waves','grid','mid','tie'],['information','depth','duration','order','flip','clean','coin'],
+  ['actuator','x','y','step','reflect','zero']
+]){
   const view=pages.get(chaosOverview+'docs/frontier-'+page+'.html');
-  if (!['experiment','hx-plot','hx-summary','hx-'+control].every(id=>view?.ids.has(id)) ||
+  if (!['experiment','hx-plot','hx-summary',...controls.map(id=>'hx-'+id)].every(id=>view?.ids.has(id)) ||
+      !linksTo(view,'/hidden.js') || !linksTo(view,'/assets/hidden.css') ||
       !['hidden.js','hidden-model.js','assets/hidden.css'].every(f=>files.has(f))) {
     problems.add('Incomplete hidden state experiment for '+page);
   }
+}
+for (let t=0;t<=4;t++){
+  if (waves(t).gap>1e-12 || Math.abs(waves(t+.5).gap-2*(t%2))>1e-12)
+    problems.add('Bad grid alias or halfway sample');
+}
+for (const x of [-3,-.1,0,.1,1.6,3]) for (const y of [-3,-1.8,0,3]) for (const a of [-2,-.1,0,.1,1.2,2]){
+  const h=angleReadings(x,y,a).map(r=>r.h);
+  const p=recoverPoint(h,a);
+  if (!x || !a ? p!==null : !p || Math.hypot(p.x-x,p.y-y)>1e-9)
+    problems.add('Incorrect three-angle inversion');
+}
+for (let k=2;k<=7;k++){
+  const clean=informationCost(24,8,k,0);
+  const random=informationCost(24,8,k,.5);
+  const noisy=informationCost(24,8,k,.1);
+  const b=k*(k+3)/2;
+  const [first,second,third,fourth]=noisy.trials;
+  if (clean.total!==44+b || clean.trials[1].type!==1 || clean.trials[1].label!==2**(k+1-b) ||
+      random.trials.some(r=>r.type!==.5 || r.label!==2**(-b)) ||
+      first.type!==.5 || second.type!==third.type || fourth.type<=third.type ||
+      (k===3 && Math.abs(second.type-.7048)>1e-12) ||
+      (k===2 && Math.abs(fourth.type-.80208)>1e-12))
+    problems.add('Bad trajectory budget or noisy pulse probability');
 }
 for(const t of [-50,-1,0,1,50]) for(let i=0;i<14;i++){
   const result=crossing(t,i);

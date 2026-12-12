@@ -88,7 +88,7 @@ function projectNav(project, view, catalogIds = '') {
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
     `<a href="${overview}results/chua-torus/README.html#torus">Choose a knot</a><a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-global/README.html#global">Compare layers</a><a href="${overview}results/chua-global-width/README.html#global-width">Widths</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
-    : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}docs/frontier.html#viewer">Shape lab</a><a href="${overview}#explore">Atlas</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
+    : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}docs/frontier.html#viewer">Shape lab</a><a href="${overview}docs/frontier-observability.html">Observability</a><a href="${overview}#explore">Atlas</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
     <span aria-hidden="true">/</span>${directory}${quick}</nav>`;
@@ -217,7 +217,7 @@ try {
       if (p.repo === 'chaos-attractor-lab') {
         const test = /^docs\/frontier-(five|three|twelve)\.md$/.exec(path);
         if (test) content = addObservationTest(content,test[1]);
-        const hidden = /^docs\/frontier-(kick|pulses|cubic|noise)\.md$/.exec(path);
+        const hidden = /^docs\/frontier-(kick|pulses|cubic|noise|alias|information|actuator)\.md$/.exec(path);
         if (hidden) content = addHidden(content,hidden[1]);
       }
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
@@ -226,7 +226,11 @@ try {
       <article class="paper${p.repo === 'chua-gpu-atlas' ? ' chua-paper' : ''}">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>
       <span> · revision ${p.sha.slice(0,7)}</span></div><a href="${overview ? catalog : projectUrl(p.repo)}">${overview ? 'All studies' : escape(p.title)}</a></aside></div>`;
-      const description = entry.description || summary(html,title + ' — ' + p.title);
+      // Skip the opening line of related links in shape lab manuscripts.
+      const prose = p.repo === 'chaos-attractor-lab' && path.startsWith('docs/frontier-')
+        ? html.replace(/<p>(?:<a [^>]+>[^<]+<\/a>\s*·\s*)+<a [^>]+>[^<]+<\/a><\/p>/g, '')
+        : html;
+      const description = entry.description || summary(prose,title + ' — ' + p.title);
       if (overview) p.cardDescription = sentences.segment(description).containing(0).segment.trim();
       if (overview && p.repo === 'chua-gpu-atlas') p.cardDescription = description;
       await page(url,layout({repo:p.repo,title,description,url,dataset:dataDescription(p,path,description),type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));

@@ -1,7 +1,28 @@
 const choice=(id,label,options)=>`<label>${label}<select id="hx-${id}">${options.map(([value,caption])=>`<option value="${value}"${id==='k' && value===4?' selected':''}>${caption}</option>`).join('')}</select></label>`;
-const slider=(id,label,min,max,value,step=1)=>`<label class="hx-slider">${label}<output id="hx-${id}-val" for="hx-${id}"></output><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" id="hx-${id}"></label>`;
+const slider=(id,label,min,max,value,step=1)=>`<label class="hx-slider" for="hx-${id}">${label}<output id="hx-${id}-val" for="hx-${id}"></output><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" id="hx-${id}" aria-label="${label}"></label>`;
 const button=(id,label)=>`<button type="button" id="hx-${id}">${label}</button>`;
 const experiments={
+  alias:{
+    title:'Two waves, one set of samples',
+    lead:'The white dots are readings taken one time unit apart. Move the extra reading between dots to test whether both waves still fit.',
+    controls:slider('time','Extra reading at time t',0,4,1.5,.01),
+    actions:button('grid','On the grid')+button('mid','Max gap')+button('tie','Off-grid tie')+button('waves','Hide waves'),
+    detail:'These are the noiseless cosines for a common starting angle of −3π/4. The fast wave makes one extra turn per time unit. The angular frequencies differ by 2π, so all integer readings agree.'
+  },
+  information:{
+    title:'Paying for a history, guessing the type',
+    lead:'Change the length and precision of a recording. Then compare the odds of identifying a binary type and the complete hidden state from noisy pulses.',
+    controls:slider('duration','Duration',0,60,24)+slider('depth','Precision',1,20,8)+slider('order','Model order k',2,7,3)+slider('flip','Bit flip rate',0,50,10),
+    actions:button('clean','Perfect pulses')+button('coin','Random replies')+button('reset','Reset'),
+    detail:'The bit budget shows the leading terms for one bit of entropy per time unit and dimension 2.5. It omits a construction-dependent constant. The pulse experiment assumes a known base state, equally likely labels and independent flips. The last type entry uses majority on one share. All other probabilities are optimal.'
+  },
+  actuator:{
+    title:'Locate a point with three angle readings',
+    lead:'A sensor reports only the cosine of the direction from the origin. Move a point twice by the same vertical step in this projection. Can you recover its starting coordinates?',
+    controls:slider('x','Start x',-3,3,1.6,.1)+slider('y','Start y',-3,3,-1.8,.1)+slider('step','Step a',-2,2,1.2,.1),
+    actions:button('reflect','Reflect x')+button('zero','No step')+button('reset','Reset'),
+    detail:'The arrows show the horizontal projection of two pulses in the limit of vanishing time gaps. The third coordinate is invisible here. The second difference Δ²r of r = 1/h² − 1 gives 2a²/x². The inverse uses unrounded readings. Try x = 0 or a = 0 to see where it fails.'
+  },
   kick:{
     title:'Find the hidden state',
     lead:'All fourteen states cross at x = 0, y = 2. They give the same first reading after a push. Use the rest of the readings to recover the height.',

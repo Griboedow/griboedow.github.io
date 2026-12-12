@@ -161,6 +161,7 @@ async function portraitGallery(readme, project, output, cache) {
   const hasIndex = body.includes('<h2 id="research-index">');
   const contents = `<nav class="readme-contents" id="contents" aria-label="Contents"><strong>Contents</strong>
     <a href="docs/frontier.html#viewer">Shape lab</a>
+    <a href="docs/frontier-observability.html">What one angle reveals</a>
     <a href="#explore">Attractor atlas</a>
     <a href="#portrait-gallery">Portrait gallery</a>
     ${firstChapter ? `<a href="#${firstChapter}">Models and equations</a>` : ''}
