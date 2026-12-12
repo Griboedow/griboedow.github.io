@@ -72,6 +72,7 @@ ${chaos && url.endsWith('/docs/attraction-audit.html') ? '<script type="module" 
 ${chaos && url.endsWith('/docs/atlas-lace.html') ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/cube-pair.js"></script>' : ''}
 ${chaos && url.endsWith('/docs/frontier.html') ? '<link rel="stylesheet" href="/assets/frontier.css"><script type="module" src="/frontier.js"></script>' : ''}
 ${chaos && url.endsWith('/docs/frontier-marked.html') ? '<link rel="stylesheet" href="/assets/marked.css"><script type="module" src="/marked.js"></script>' : ''}
+${chaos && /\/docs\/frontier-(kick|pulses|cubic|noise)\.html$/.test(url) ? '<link rel="stylesheet" href="/assets/hidden.css"><script type="module" src="/hidden.js"></script>' : ''}
 ${chaos && /\/docs\/frontier-(five|three|twelve)\.html$/.test(url) ? '<link rel="stylesheet" href="/assets/observations.css"><script type="module" src="/observations.js"></script>' : ''}
 ${chaos && projectOverview ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/atlas.js"></script>' : ''}
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}

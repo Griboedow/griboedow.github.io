@@ -1,3 +1,4 @@
+import { crossing, responses, compatible, cubicResponse, variation } from '../static/hidden-model.js';
 import { compare, loops, schedule, witness, familyTest } from '../static/observation-model.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -185,6 +186,34 @@ if (!linksTo(home, spectrumPage+'#levels') ||
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
 const shapeLab = chaosOverview + 'docs/frontier.html';
+for(const [page,control] of [['kick','step'],['pulses','next'],['cubic','push'],['noise','radius']]){
+  const view=pages.get(chaosOverview+'docs/frontier-'+page+'.html');
+  if (!['experiment','hx-plot','hx-summary','hx-'+control].every(id=>view?.ids.has(id)) ||
+      !['hidden.js','hidden-model.js','assets/hidden.css'].every(f=>files.has(f))) {
+    problems.add('Incomplete hidden state experiment for '+page);
+  }
+}
+for(const t of [-50,-1,0,1,50]) for(let i=0;i<14;i++){
+  const result=crossing(t,i);
+  if(result.matches.length!==(t?1:14) || (t && Math.abs(result.height-result.states[i].height)>1e-12))
+    problems.add('Bad crossing inverse');
+}
+for(let k=2;k<=6;k++) for(let type=0;type<2;type++){
+  const words=Array.from({length:2**k},(_,i)=>responses(k,type,i));
+  for(let n=0;n<=k+1;n++) for(let i=0;i<2**n;i++){
+    const prefix=Array.from({length:n},(_,j)=>(i>>j)&1);
+    const count=words.filter(w=>prefix.every((b,j)=>w[j]===b)).length;
+    if(count!==compatible(k,prefix)[type]) problems.add('Incorrect pulse threshold');
+  }
+}
+for(const t of [-200,-1,0,1,200]){
+  const values=cubicResponse(t).map(s=>s.value).sort((a,b)=>a-b);
+  const gap=Math.min(...values.slice(1).map((v,i)=>v-values[i]));
+  if(Math.abs(gap-Math.abs(t/1000)*(Math.sqrt(6)-Math.sqrt(2))/2)>1e-12)
+    problems.add('Incorrect cubic separation');
+}
+if(variation(90,2,1)!==0.25 || variation(0,1,1)!==0 || crossing(1,9,500).matches.length!==14)
+  problems.add('Incorrect noise or resolution experiment');
 for (const [page,ids] of [['five',['ob-order','ob-prime','ob-classes','ob-more']],['three',['ob-one','ob-two','ob-pic-l','ob-pic-p','ob-reveal']],['twelve',['ob-patterns','ob-ticks','ob-graph']]]) {
   const view=pages.get(chaosOverview+'docs/frontier-'+page+'.html');
   if (!['experiment','ob-link','ob-result',...ids].every(id=>view?.ids.has(id)) ||

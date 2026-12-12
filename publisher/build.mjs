@@ -1,3 +1,4 @@
+import { addHidden } from './hidden.mjs';
 import { addObservationTest } from './observations.mjs';
 import { addFrontier, addLoopTest } from './frontier.mjs';
 import { auditIndex } from './portrait-evidence.mjs';
@@ -216,6 +217,8 @@ try {
       if (p.repo === 'chaos-attractor-lab') {
         const test = /^docs\/frontier-(five|three|twelve)\.md$/.exec(path);
         if (test) content = addObservationTest(content,test[1]);
+        const hidden = /^docs\/frontier-(kick|pulses|cubic|noise)\.md$/.exec(path);
+        if (hidden) content = addHidden(content,hidden[1]);
       }
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/attraction-audit.md') content = await auditIndex(content,p,cache);
