@@ -428,6 +428,11 @@ if (!pages.get(lab)?.ids.has('simulate') || !pages.get(lab)?.ids.has('commands')
   problems.add('The simulator, FAQ and orbit controls must be reachable and complete');
 }
 const front = await readFile(join(dist,fileAt(new URL(chua,site))), 'utf8');
+const chuaLayerIntro = front.indexOf('id="from-one-orbit-to-a-layer"');
+const examplesStart = front.indexOf('id="reading-the-atlas"');
+if (chuaLayerIntro < 0 || examplesStart <= chuaLayerIntro || front.indexOf('id="explore"') <= examplesStart) {
+  problems.add('The atlas should introduce layers before the interactive examples');
+}
 const schema = JSON.parse(front.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || '{}');
 if (schema.url !== site + chua || !schema.headline || !schema.description) {
   problems.add('Missing Chua structured metadata or canonical URL');

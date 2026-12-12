@@ -59,7 +59,12 @@ export function catalogSupplements(project, paths) {
 
 const groups = new Map([
   ['overview', 'Project overview'],
-  ['predictions', 'Predicting periodic orbits, windows and knots'],
+  ['layer-theory', 'Global layers and growth'],
+  ['knot-theory', 'Knots and links'],
+  ['stability', 'Window widths and coexistence'],
+  ['predictions', 'Orbit prediction and inverse design'],
+  ['measurements', 'Voltages and circuit experiments'],
+  ['samples', 'Numerical atlas and surveys'],
   ['yarn', 'Rotating yarn stands'],
   ['vehicles', 'Printed toy vehicles'],
   ['chua', 'Circuit studies and methods'],
@@ -72,6 +77,22 @@ const groups = new Map([
   ['references', 'Code, data and project notes'],
 ]);
 
+// Pair each study with its evidence, even when they live in different directories.
+const chuaGroups = [
+  ['layer-theory', /^(global$|growth$|stopping$|effective$|infinite-components$|contact$|grazing-example$|symmetric$|separation$|partner$|join$)/],
+  ['knot-theory', /^(knot-|peak-knots|extended-knots|link|torus)/],
+  ['stability', /^(global-width|finite-width|width|computable|contrast|classical|basin|coexistence|hidden|explicit-hidden|quartet|self$|infinity-certificate|accessibility|layer-infinity|layer-bifurcations)/],
+  ['predictions', /^(layer-forecast|layer-prediction|orbit-bounds|finite-census|word-prediction|genealogy|design|robust|doubled|peak-search|prediction-and-hidden)/],
+  ['measurements', /^(lab$|diode|voltage|excitation|signal|precharge|symmetry-dc|residence|saddle-|global-relaxation|dynamic-fold|fold-passage)/],
+  ['samples', /^(layer-|layers$|census|slope-|refined-atlas|overlap|family-gallery|scaling-|followup|last-cards)/],
+];
+
+const chuaStarts = [
+  'docs/README.md', 'results/chua-global/CLASSIFICATION.md', 'results/chua-growth/EXPONENTIAL.md',
+  'results/chua-torus/README.md', 'results/chua-global-width/README.md', 'docs/chua-layer-forecast.md',
+  'results/chua-signal/README.md', 'docs/chua-layer-cards.md',
+];
+
 function groupFor(repo, entry) {
   const { path } = entry;
   if (entry.format === 'HTML report' || entry.format === 'HTML source') return 'supplements';
@@ -79,7 +100,14 @@ function groupFor(repo, entry) {
   if (repo === 'chua-gpu-atlas' && ['docs/chua-simulator.md','docs/chua-faq.md'].includes(path)) return 'overview';
   if (path.startsWith('yarn/')) return 'yarn';
   if (path.startsWith('vehicles/')) return 'vehicles';
-  if (repo === 'chua-gpu-atlas' && /^(docs\/chua-(layer-forecast|orbit-bounds|finite-census|word-prediction)\.md$|research\/chua_layer_atlas\/|results\/chua-layer-forecast\/)/.test(path)) return 'predictions';
+  if (repo === 'chua-gpu-atlas') {
+    if (path.startsWith('research/chua_layer_atlas/')) return 'predictions';
+    const slug = /^(?:docs|results)\/chua-([^/.]+)/.exec(path)?.[1];
+    if (slug) {
+      const match = chuaGroups.find(([, pattern]) => pattern.test(slug));
+      if (match) return match[0];
+    }
+  }
   if (path.startsWith('results/')) return 'results';
   if (!path.startsWith('docs/')) return 'references';
   if (repo === 'chua-gpu-atlas') return 'chua';
@@ -107,7 +135,13 @@ export function renderCatalog(project, entries) {
   for (const [id, heading] of groups) {
     const items = grouped.get(id);
     if (!items?.length) continue;
-    items.sort((a, b) => titleOrder.compare(a.title, b.title) || titleOrder.compare(a.path, b.path));
+    items.sort((a, b) => {
+      if (repo === 'chua-gpu-atlas') {
+        const first = Number(chuaStarts.includes(b.path)) - Number(chuaStarts.includes(a.path));
+        if (first) return first;
+      }
+      return titleOrder.compare(a.title, b.title) || titleOrder.compare(a.path, b.path);
+    });
     const list = items.map(({ path, title, url }) => {
       const context = nameCounts.get(title.toLowerCase()) > 1
         ? ` <small class="catalog-context">${escape(path)}</small>` : '';
