@@ -2,11 +2,13 @@
 
 [Read the published studies](https://griboedow.github.io/).
 
-The research lives in [Chua GPU Atlas](https://github.com/Griboedow/chua-gpu-atlas), [Chaos Attractor Lab](https://github.com/Griboedow/chaos-attractor-lab) and [Mathematical Models](https://github.com/Griboedow/math-models). **Edit or add a report in its original project.** The publisher reads each project's `main` branch, records its commit and builds the article, figures, catalog and sitemap from those sources. A reader can follow the source link at the end of an article to the exact revision.
+The research lives in [Chua GPU Atlas](https://github.com/Griboedow/chua-gpu-atlas), [Chaos Attractor Lab](https://github.com/Griboedow/chaos-attractor-lab), [Chua Cantor Spectrum](https://github.com/Griboedow/chua-cantor-spectrum) and [Mathematical Models](https://github.com/Griboedow/math-models). **Edit or add a report in its original project.** The publisher reads each project's `main` branch, records its commit and builds the article, figures, catalog and sitemap from those sources. A reader can follow the source link at the end of an article to the exact revision.
 
-GitHub Actions checks the three source revisions every three hours. A push to this site's `main` builds immediately. To publish between scheduled runs, use **Actions → Publish research notes → Run workflow**. GitHub may pause scheduled workflows in inactive public repositories. The same Actions page lets a maintainer re-enable the schedule.
+GitHub Actions checks the source revisions every three hours. A push to this site's `main` builds immediately. To publish between scheduled runs, use **Actions → Publish research notes → Run workflow**. GitHub may pause scheduled workflows in inactive public repositories. The same Actions page lets a maintainer re-enable the schedule.
 
 ## Coverage
+
+[Chua Cantor Spectrum](https://griboedow.github.io/research/chua-cantor-spectrum/) includes the [Russian explanation](https://griboedow.github.io/research/chua-cantor-spectrum/README.ru.html), the [seven chapters and proofs](https://griboedow.github.io/research/chua-cantor-spectrum/docs/README.html), proof checks and related work. The illustration is served from the same revision as the chapters.
 
 The publisher discovers Markdown throughout each repository, including nested research notes, manuscripts, reproduction guides and results. Repository instructions, third-party notices and an explicitly vendored upstream reference stay in the original repositories. The catalog also includes the projects' HTML research reports and atlases. Code and data links retain their source revision. Original source licenses and third-party notices apply.
 

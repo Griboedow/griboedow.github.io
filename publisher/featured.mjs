@@ -36,6 +36,16 @@ export const featured = [
     alt: 'Overlapping colored sheets in the three-parameter atlas of periodic orbits in Chua’s circuit.',
   },
   {
+    repo: 'chua-cantor-spectrum',
+    path: 'README.ru.md',
+    studyLabel: 'По-русски',
+    sourceImage: 'figures/spectrum.png',
+    // Panel A of the manuscript figure, cropped to the marked arc.
+    crop: [0.02, 0.22, 0.53, 0.70],
+    image: '/assets/chua-cantor-fiber.webp',
+    alt: 'Orange points mark the golden-ratio fiber on the transverse curve.',
+  },
+  {
     repo: 'math-models',
     path: 'yarn/stand-simulator/docs/pitaya-v11.md',
     sourceImage: 'yarn/stand-simulator/results/pitaya_v11_validation/yarn_escape.png',
@@ -88,13 +98,15 @@ export async function createFeaturedImages(projects, distDirectory, cacheDirecto
   for (const card of featured) {
     const project = projects.find(item => item.repo === card.repo);
     const entry = project?.entries.get(card.path);
-    if (!entry || !project.files.has(card.sourceImage) || !project.files.has(card.sourceLicense)) {
+    if (!entry || !project.files.has(card.sourceImage) || (card.sourceLicense && !project.files.has(card.sourceLicense))) {
       console.warn(`Skipping unavailable featured report or figure: ${card.repo}/${card.path}`);
       continue;
     }
-    const license = await readSource(cacheDirectory, project, card.sourceLicense);
+    if (card.sourceLicense) {
+      const license = await readSource(cacheDirectory, project, card.sourceLicense);
+      await writeFile(join(directory, basename(card.license)), license);
+    }
     const dimensions = await createThumbnail(project, card.sourceImage, join(directory, basename(card.image)), cacheDirectory, 1200, card.crop);
-    await writeFile(join(directory, basename(card.license)), license);
     const url = entry.url + (card.viewerLink ? '#interactive' : '');
     ready.push({ ...card, ...dimensions, url, title: card.viewerLink || entry.title });
   }

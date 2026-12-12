@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-export const repositories = ['chua-gpu-atlas', 'chaos-attractor-lab', 'math-models'];
+export const repositories = ['chua-gpu-atlas', 'chaos-attractor-lab', 'chua-cantor-spectrum', 'math-models'];
 
 function git(directory, args, input = '') {
   return new Promise((resolveOutput, reject) => {

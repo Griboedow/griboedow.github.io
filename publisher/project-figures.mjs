@@ -180,6 +180,19 @@ export async function withProjectFigures(readme, project, output, cache, illustr
   }
   const cards = await projectCards(project, output, cache, illustrations);
   if (!cards.length) return readme;
+  if (project.repo === 'chua-cantor-spectrum') {
+    // Let each panel lead to its own explanation, in place of the combined figure.
+    const fiber = cards[0];
+    const chart = '/assets/chua-cantor-bound.webp';
+    const dimensions = await createThumbnail(project, fiber.sourceImage, join(output, chart), cache,
+      1200, [0.55, 0.12, 0.99, 1]);
+    const panels = figureLinks([
+      { ...fiber, url: project.entries.get('docs/02-cantor.md').url, title: 'The explicit Cantor construction' },
+      { ...dimensions, image: chart, url: project.entries.get('docs/03-bound.md').url, title: 'The dimension bound and its proof',
+        alt: 'For a 2/3-Hölder input the maximum starts at 5/2 and falls to 11/5 at slope-set dimension 1/3.' },
+    ], 'Exceptional frequency ratios');
+    return readme.replace(/<p><img src="\/research\/chua-cantor-spectrum\/figures\/spectrum\.png"[^>]*><\/p>/, panels);
+  }
   const navigation = figureLinks(cards, 'Illustrated studies');
   if (project.repo === 'chua-gpu-atlas') return chuaOverview(readme, project, output, cache, navigation);
   return readme.replace(/<\/h1>/i, heading => heading + '\n' + navigation);

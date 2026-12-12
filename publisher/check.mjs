@@ -165,6 +165,15 @@ for (const file of files) {
   }
 }
 const home = pages.get('/');
+const spectrum = projectUrl('chua-cantor-spectrum');
+const contents = spectrum + 'docs/README.html';
+const chapters = [...pages.keys()].filter(path => path.startsWith(spectrum) && /\/docs\/\d+-[^/]+\.html$/.test(path));
+const linksTo = (from, to) => from?.links.some(({value}) => new URL(value, from.url).href === site + to);
+if (!linksTo(home, contents) || !linksTo(home, spectrum + 'README.ru.html') ||
+    !linksTo(pages.get(spectrum), contents) || chapters.length < 7 ||
+    chapters.some(path => !linksTo(pages.get(contents), path) || !linksTo(pages.get(path), contents))) {
+  problems.add('Incomplete Chua frequency spectrum article navigation');
+}
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
 const shapeLab = chaosOverview + 'docs/frontier.html';

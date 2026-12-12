@@ -71,6 +71,11 @@
   margin-block: .8rem;
 }
 
+@media (max-width: 600px) {
+  .spectrum-study .project-figures { grid-template-columns: 1fr; }
+  .spectrum-study .project-figures .figure-preview { height: auto; }
+}
+
 @media (max-width: 480px) {
   .portrait-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-figures a { font-size: .94rem; }

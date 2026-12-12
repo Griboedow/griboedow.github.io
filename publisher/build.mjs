@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import sanitizeHtml from 'sanitize-html';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
-import { createFeaturedImages } from './featured.mjs';
+import { createFeaturedImages, readSource } from './featured.mjs';
 import { addAtlas, addCubeDemo } from './atlas.mjs';
 import { withProjectFigures } from './project-figures.mjs';
 import { chuaFigures, linkCards } from './chua.mjs';
@@ -40,6 +40,30 @@ function summary(html, fallback) {
   const text = sanitizeHtml(first, {allowedTags:[], allowedAttributes:{}})
     .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
   return text.length > 180 ? text.slice(0,177).replace(/\s+\S*$/,'') + '…' : text;
+}
+
+// Keep the full-size figure local for the article, translations and social previews.
+async function publishSpectrum(project) {
+  const path = 'figures/spectrum.png';
+  const url = projectUrl(project.repo) + path;
+  const target = join(output, url);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, await readSource(cache, project, path));
+  project.attachments = new Map([[path, url]]);
+  project.articleUrl = project.entries.get('docs/README.md').url;
+  const descriptions = {
+    'README.md': 'Can a stable circuit’s response jump from dimension 2 to 2.5 on a Cantor set of frequency ratios?',
+    'README.ru.md': 'Как построить сигнал, при котором размерность отклика системы Чуа возрастает с 2 до 2,5 на канторовом множестве отношений частот.',
+    'docs/README.md': 'A forced Chua system with exceptional frequency ratios on a Cantor set. Read the construction, dimension bounds and proofs in seven chapters.',
+    'docs/01-system.md': 'Two clocks drive a stable Chua circuit. We derive the steady solution and explain when the phase image equals the trajectory closure.',
+    'docs/02-cantor.md': 'An explicit input makes the response dimension equal to 5/2 on a Cantor set and 2 at all other irrational frequency ratios.',
+    'docs/03-bound.md': 'Fourier estimates bound the Hausdorff and packing dimensions of the frequency ratios that can produce a large response dimension.',
+    'docs/04-random.md': 'A single Fourier series realizes a prescribed response dimension simultaneously on an entire compact set of exceptional frequency ratios.',
+    'docs/05-crossover.md': 'How fine a resolution and how long an observation distinguish an exceptional frequency ratio from a nearby one?',
+    'docs/06-audit.md': 'Two published Chua examples have exact dimension two. We explain why fitting five scales can still give a slope close to 2.51.',
+    'docs/07-references.md': 'Related work on almost periodic trajectories, exceptional frequency ratios and dimension distortion, with the references for all seven chapters.',
+  };
+  for (const [path, description] of Object.entries(descriptions)) project.entries.get(path).description = description;
 }
 
 function isPublication(path) {
@@ -94,6 +118,7 @@ for (const p of projects) {
   }
 }
 
+const resolveAttachment = (repo, path) => slug(repo)?.attachments?.get(path);
 const resolvePage = (repo, path) => slug(repo)?.entries.get(path)?.url;
 const pathType = (repo,path) => {
   const p = slug(repo);
@@ -116,8 +141,9 @@ try {
     }
     await cp(join(source,'LICENSE'),join(assets,'fonts',font + '-LICENSE.txt'));
   }
+  await publishSpectrum(slug('Griboedow/chua-cantor-spectrum'));
   const illustrations = await createFeaturedImages(projects, output, cache);
-  const context = {resolvePage, pathType, repoSha:name=>slug(name)?.sha, distDirectory:output};
+  const context = {resolvePage, resolveAttachment, pathType, repoSha:name=>slug(name)?.sha, distDirectory:output};
   for (const p of projects) {
     const reports = await loadSupplements(p, cache, p.supplements, context);
     for (const report of reports) Object.assign(p.entries.get(report.path), report);
@@ -152,7 +178,7 @@ try {
       <article class="paper">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>
       <span> · revision ${p.sha.slice(0,7)}</span></div><a href="${overview ? catalog : projectUrl(p.repo)}">${overview ? 'All studies' : escape(p.title)}</a></aside></div>`;
-      const description = summary(html,title + ' — ' + p.title);
+      const description = entry.description || summary(html,title + ' — ' + p.title);
       if (overview) p.cardDescription = sentences.segment(description).containing(0).segment.trim();
       if (overview && p.repo === 'chua-gpu-atlas') p.cardDescription = description;
       await page(url,layout({repo:p.repo,title,description,url,dataset:dataDescription(p,path,description),type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));

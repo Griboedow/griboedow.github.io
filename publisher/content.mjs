@@ -47,7 +47,10 @@ function targetUrl(target, context, asset) {
     if (local) return local + target.hash;
   }
   const encoded = encodePath(path.replace(/\/$/, ''));
-  if (asset) return `https://raw.githubusercontent.com/${repo}/${sha}/${encoded}${target.search}${target.hash}`;
+  if (asset) {
+    const source = context.resolveAttachment?.(repo, path) || `https://raw.githubusercontent.com/${repo}/${sha}/${encoded}`;
+    return source + target.search + target.hash;
+  }
   const directory = !path || pathType?.(repo, path) === 'tree' || target.pathname.endsWith('/');
   if (!path) return `https://github.com/${repo}${target.search}${target.hash}`;
   return `https://github.com/${repo}/${directory ? 'tree' : 'blob'}/${sha}/${encoded}${target.search}${target.hash}`;

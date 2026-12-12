@@ -70,6 +70,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .paper td,.paper th{border:1px solid var(--line);padding:.5rem .65rem;vertical-align:top}
 .paper th{background:#edf3f2}
 .paper .katex-display{overflow:auto hidden;padding:.4rem .1rem}
+/* Keep equation numbers clear of the formula when the reader scrolls sideways. */
+.spectrum-study .katex-display>.katex{min-width:100%;width:max-content}
+.spectrum-study .katex-display .katex-html:has(>.katex-tag){padding-inline-end:3.2em}
+.spectrum-study .paper table{margin-block:1.3rem}
+.spectrum-study .paper p:has(>a[id]:only-child:empty){margin:0;line-height:0;scroll-margin-top:1.5rem}
+.spectrum-study .paper hr{border:0;border-top:1px solid var(--line);margin-top:2rem}
+.spectrum-study .paper hr+p,.spectrum-study .paper h1+p:has(a){font:500 1rem/1.6 var(--sans)}
+.spectrum-study .katex-display{
+  background:linear-gradient(to right,#fcfdfc 35%,transparent) left center/2rem 100% local,
+             linear-gradient(to left,#fcfdfc 35%,transparent) right center/2rem 100% local,
+             linear-gradient(to right,#125f6d22,transparent) left center/.8rem 100% scroll,
+             linear-gradient(to left,#125f6d22,transparent) right center/.8rem 100% scroll;
+  background-repeat:no-repeat
+}
 .paper blockquote{border-left:3px solid #559783;padding-left:1rem;margin-left:0}
 .paper li+li{margin-top:.22rem}
 .provenance{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1.1rem;display:grid;gap:.35rem;overflow-wrap:anywhere}

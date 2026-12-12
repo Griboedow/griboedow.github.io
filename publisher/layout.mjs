@@ -9,6 +9,7 @@ export function escape(value) {
 export const names = {
   'chua-gpu-atlas': 'Chua GPU Atlas',
   'chaos-attractor-lab': 'Chaos Attractor Lab',
+  'chua-cantor-spectrum': 'Chua Cantor Spectrum',
   'math-models': 'Mathematical Models'
 };
 
@@ -29,19 +30,22 @@ export function layout({ title, description, url, body, math = false, type = 'we
   const chaos = repo === 'chaos-attractor-lab';
   if (chaos && projectOverview && !image) image = '/assets/chaos-two-ring-orbit.webp';
   const chua = repo === 'chua-gpu-atlas';
+  const spectrum = repo === 'chua-cantor-spectrum';
+  const language = url.endsWith('.ru.html') ? 'ru' : 'en';
+  if (spectrum && !image) image = projectUrl(repo) + 'figures/spectrum.png';
   const inverse = chua && /\/results\/chua-(design|signal|genealogy)\/README\.html$/.exec(url)?.[1];
   const simulator = chua && url.endsWith('/chua-simulator.html');
   const faq = chua && url.endsWith('/chua-faq.html');
   if (chua && !image && (projectOverview || simulator || inverse || faq || url.includes('chua-layer-forecast'))) {
     image = '/assets/chua-periodic-orbit-layers.webp';
   }
-  const metadata = (chua || chaos) && index ? {
+  const metadata = (chua || chaos || spectrum) && index ? {
     '@context':'https://schema.org', '@type':type === 'article' ? 'TechArticle' : 'WebPage',
-    name:title, headline:title, description, url:site + url, inLanguage:'en',
+    name:title, headline:title, description, url:site + url, inLanguage:language,
     ...(image && { image:site + image }),
     author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
     isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
-    about:{ '@type':'Thing', name:chua ? 'Chua’s circuit' : 'Attractors in dynamical systems' },
+    about:{ '@type':'Thing', name:chua || spectrum ? 'Chua’s circuit' : 'Attractors in dynamical systems' },
     ...(dataset && { mainEntity:{...dataset,url:site+url} }),
     ...(simulator && { mainEntity: {
       '@type':'WebApplication', name:'Chua’s circuit simulator',
@@ -51,7 +55,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
     ...(projectOverview && { hasPart:{ '@type':'SoftwareSourceCode', name:names[repo], codeRepository:'https://github.com/Griboedow/' + repo } }),
   } : null;
   return `<!doctype html>
-<html lang="en"><head>
+<html lang="${language}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(fullTitle)}</title>
 <meta name="description" content="${escape(description)}">
@@ -72,7 +76,7 @@ ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><scr
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}
 ${projectOverview ? '<link rel="stylesheet" href="/assets/project-figures.css"><script defer src="/legacy-catalog.js"></script>' : ''}
 ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}
-</head><body>
+</head><body${spectrum ? ' class="spectrum-study"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="frame"><a href="/" class="brand"><span class="brand-mark" aria-hidden="true">∿</span>Research notes</a>
 <nav aria-label="Main">${url === '/' ? '' : '<a href="/#projects">Projects</a>'}<a href="https://github.com/Griboedow${repo ? '/' + escape(repo) : ''}">GitHub</a></nav></div></header>
@@ -91,8 +95,9 @@ export function home(projects, illustrations) {
     const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a><a class="project-shortcut" href="${overview}results/chua-design/README.html#design">Design an orbit</a>` : '';
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
+    const article = project.articleUrl ? `<a class="project-shortcut" href="${escape(project.articleUrl)}">Full article</a>` : '';
     return `<li>${thumb}<div class="project-body"><h3>${escape(project.title)}</h3><p class="project-description">${escape(project.cardDescription)}</p>
-      <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${study}</div></div></li>`;
+      <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${article}${study}</div></div></li>`;
   }).join('');
   const body = `<div class="hero-wrap"><header class="hero frame home-hero">
     <div><p class="kicker">Nikolai Kochkin</p><h1>Mathematics<br><em>in motion</em></h1></div>
