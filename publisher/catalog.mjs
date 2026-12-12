@@ -59,6 +59,7 @@ export function catalogSupplements(project, paths) {
 
 const groups = new Map([
   ['overview', 'Project overview'],
+  ['predictions', 'Predicting periodic orbits, windows and knots'],
   ['yarn', 'Rotating yarn stands'],
   ['vehicles', 'Printed toy vehicles'],
   ['chua', 'Circuit studies and methods'],
@@ -77,6 +78,7 @@ function groupFor(repo, entry) {
   if (['README.md', 'docs/README.md', 'docs/research-index.md', 'docs/research-guide.md'].includes(path)) return 'overview';
   if (path.startsWith('yarn/')) return 'yarn';
   if (path.startsWith('vehicles/')) return 'vehicles';
+  if (repo === 'chua-gpu-atlas' && /^(docs\/chua-(layer-forecast|orbit-bounds|finite-census|word-prediction)\.md$|research\/chua_layer_atlas\/|results\/chua-layer-forecast\/)/.test(path)) return 'predictions';
   if (path.startsWith('results/')) return 'results';
   if (!path.startsWith('docs/')) return 'references';
   if (repo === 'chua-gpu-atlas') return 'chua';

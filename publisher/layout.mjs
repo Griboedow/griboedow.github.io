@@ -23,6 +23,19 @@ export function documentUrl(repo, path) {
 
 export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, projectOverview = false }) {
   const fullTitle = title + ' · Nikolai Kochkin';
+  const chua = repo === 'chua-gpu-atlas';
+  if (chua && !image && (projectOverview || url.includes('chua-layer-forecast'))) {
+    image = '/assets/chua-periodic-orbit-layers.webp';
+  }
+  const metadata = chua && index ? {
+    '@context':'https://schema.org', '@type':type === 'article' ? 'TechArticle' : 'WebPage',
+    name:title, headline:title, description, url:site + url, inLanguage:'en',
+    ...(image && { image:site + image }),
+    author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
+    isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
+    about:{ '@type':'Thing', name:'Chua’s circuit' },
+    ...(projectOverview && { hasPart:{ '@type':'SoftwareSourceCode', name:names[repo], codeRepository:'https://github.com/Griboedow/' + repo } }),
+  } : null;
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,7 +45,9 @@ ${index ? '<link rel="canonical" href="' + site + escape(url) + '">' : '<meta na
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="${type}"><meta property="og:url" content="${site}${escape(url)}">
 ${image ? '<meta property="og:image" content="' + site + escape(image) + '">' : ''}
+${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).replaceAll('<','\\u003c') + '</script>' : ''}
 <link rel="stylesheet" href="/assets/site.css">
+${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}
 ${projectOverview ? '<link rel="stylesheet" href="/assets/project-figures.css"><script defer src="/legacy-catalog.js"></script>' : ''}
 ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}

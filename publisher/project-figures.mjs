@@ -1,3 +1,4 @@
+import { chuaOverview } from './chua.mjs';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join, posix } from 'node:path';
 import MarkdownIt from 'markdown-it';
@@ -151,5 +152,6 @@ export async function withProjectFigures(readme, project, output, cache, illustr
   const cards = await projectCards(project, output, cache, illustrations);
   if (!cards.length) return readme;
   const navigation = figureLinks(cards, 'Illustrated studies');
+  if (project.repo === 'chua-gpu-atlas') return chuaOverview(readme, project, output, cache, navigation);
   return readme.replace(/<\/h1>/i, heading => heading + '\n' + navigation);
 }

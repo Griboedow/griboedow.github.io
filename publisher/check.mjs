@@ -163,6 +163,20 @@ for (const file of files) {
   }
 }
 const home = pages.get('/');
+const chua = projectUrl('chua-gpu-atlas');
+const tour = pages.get(chua);
+const gallery = pages.get(chua + 'docs/chua-layer-cards.html');
+const examples = new Set(gallery?.links.map(({value}) => value)
+  .filter(href => href.startsWith(chua + '?orbit=') && href.endsWith('&shift=100#explore')));
+if (!tour?.ids.has('explore') || !tour.ids.has('reference-orbits') || examples.size !== 34 ||
+    !files.has('assets/chua-orbits.json') || !home?.links.some(({value}) => value === chua + '#explore')) {
+  problems.add('The Chua forecast must link to all 34 examples and be reachable from the homepage');
+}
+const front = await readFile(join(dist,fileAt(new URL(chua,site))), 'utf8');
+const schema = JSON.parse(front.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || '{}');
+if (schema.url !== site + chua || !schema.headline || !schema.description) {
+  problems.add('Missing Chua structured metadata or canonical URL');
+}
 for (const { repo, path } of featured.filter(card => card.viewerLink)) {
   const report = documentUrl(repo, path);
   const link = report + '#interactive';

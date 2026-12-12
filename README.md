@@ -10,7 +10,11 @@ GitHub Actions checks the three source revisions every three hours. A push to th
 
 The publisher discovers Markdown throughout each repository, including nested research notes, manuscripts, reproduction guides and results. Repository instructions, third-party notices and an explicitly vendored upstream reference stay in the original repositories. The catalog also includes the projects' HTML research reports and atlases. Code and data links retain their source revision. Original source licenses and third-party notices apply.
 
-The homepage links to each project's README, the interactive Chua layer atlas and the Chaos Attractor Lab portrait gallery. The gallery is built from the illustrations in the Chaos README and links each preview to its original figure and study notes. Edit the README to add a portrait or change its caption. Each project also has a searchable catalog under **All studies**. Adding a new Markdown study to an existing project requires no change to this repository.
+The [Chua overview](https://griboedow.github.io/research/chua-gpu-atlas/) starts with a periodic orbit forecast. Choose one of 34 examples, rotate the trajectory and follow the voltage through a period. The circuit slider evaluates the stored Taylor coefficients along the study's displacement. Only the full forecast has the quoted endpoint error bound. The numerical atlas remains available from the homepage and the illustrated examples.
+
+The publisher reads the trajectories, polynomial coefficients, interval enclosures, figures and standard knot embeddings from the same commit as the Chua study. The build checks that each displayed trajectory matches its selected member and that the full forecast agrees with the published error bound. The overview, study links, worked example and figures remain available without JavaScript.
+
+The Chaos Attractor Lab gallery is built from the illustrations in the Chaos README and links each preview to its original figure and study notes. Edit the README to add a portrait or change its caption. Each project also has a searchable catalog under **All studies**. Adding a new Markdown study to an existing project requires no change to this repository.
 
 ## Local preview
 

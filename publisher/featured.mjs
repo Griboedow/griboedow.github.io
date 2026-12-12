@@ -24,7 +24,9 @@ export const featured = [
   {
     repo: 'chua-gpu-atlas',
     path: 'results/chua-layer-atlas/atlas.html',
-    viewerLink: 'Open the interactive layer atlas',
+    overviewSection: { fragment: 'explore', label: 'Predict a periodic orbit' },
+    viewerLink: 'Interactive layer atlas',
+    studyLabel: 'Numerical atlas',
     sourceImage: 'docs/assets/chua-readme-layers-poster.png',
     // The left panel shows the 3D layers. Keep its axes in the thumbnail.
     crop: [0.115, 0.185, 0.567, 0.897],
@@ -62,7 +64,7 @@ with Image.open(io.BytesIO(sys.stdin.buffer.read())) as figure:
     print(json.dumps([*figure.size, background]))
 `;
 
-async function readSource(cacheDirectory, project, path) {
+export async function readSource(cacheDirectory, project, path) {
   const directory = resolve(cacheDirectory, project.repo + '.git');
   const { stdout } = await execute('git', ['-C', directory, 'cat-file', 'blob', project.sha + ':' + path], {
     windowsHide: true, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024,

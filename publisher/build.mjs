@@ -6,6 +6,7 @@ import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
 import { createFeaturedImages } from './featured.mjs';
 import { withProjectFigures } from './project-figures.mjs';
+import { chuaFigures, linkCards } from './chua.mjs';
 import { loadSupplements } from './supplements.mjs';
 import { createArchiveLinkResolver } from './archive-links.mjs';
 import { renderCatalog, catalogSupplements } from './catalog.mjs';
@@ -116,13 +117,18 @@ try {
   const sentences = new Intl.Segmenter('en', {granularity:'sentence'});
   for (const p of projects) {
     const catalog = catalogUrl(p.repo);
+    const localFigures = p.repo === 'chua-gpu-atlas' ? await chuaFigures(p, cache, output) : null;
     const list = [...p.entries.values()];
     const catalogBody = renderCatalog(p,list);
     const catalogIds = [...catalogBody.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]).join(' ');
     await page(catalog,layout({repo:p.repo,title:p.title + ' research catalog',description:'Browse all published studies, results and project documentation from ' + p.title + '.',url:catalog,body:'<div class="frame catalog-frame">' + projectNav(p,'catalog') + catalogBody + '</div>'}));
     for (const entry of p.entries.values()) {
       const {path,title,url} = entry;
-      const html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
+      let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
+      if (localFigures && !entry.html) {
+        html = localFigures(html);
+        if (path === 'docs/chua-layer-cards.md') html = linkCards(html, projectUrl(p.repo));
+      }
       const encoded = path.split('/').map(encodeURIComponent).join('/');
       const origin = 'https://github.com/Griboedow/' + p.repo;
       const overview = path === 'README.md';
@@ -133,6 +139,7 @@ try {
       <span> · revision ${p.sha.slice(0,7)}</span></div><a href="${overview ? catalog : projectUrl(p.repo)}">${overview ? 'All studies' : escape(p.title)}</a></aside></div>`;
       const description = summary(html,title + ' — ' + p.title);
       if (overview) p.cardDescription = sentences.segment(description).containing(0).segment.trim();
+      if (overview && p.repo === 'chua-gpu-atlas') p.cardDescription = description;
       await page(url,layout({repo:p.repo,title,description,url,type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));
       if (overview) await writeFile(join(output,'research',p.repo,'README.html'),legacyReadme(p));
     }
