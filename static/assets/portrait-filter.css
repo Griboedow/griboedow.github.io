@@ -129,3 +129,23 @@
   }
   #case-index ~ table td:nth-child(3) a { min-width: 2rem; line-height: 2; }
 }
+
+.audit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.3rem;
+  font: 500 .97rem/1.5 var(--sans);
+  margin: 0 0 1.2rem;
+}
+.audit-links b { font-size: 1.25rem; }
+#case-index ~ table [hidden], #case-index ~ [hidden], #case-index ~ p [hidden] { display: none; }
+#case-index ~ table td:nth-child(2) { font: 600 .93rem/1.5 var(--sans); }
+#case-index ~ table [data-attraction="open"] td:nth-child(2) { color: #8b4416; }
+#case-index ~ table [data-chaos="entropy"] td:nth-child(2) { color: #126053; }
+#case-index ~ p:has(a[href$="#constructed-systems"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.1rem;
+  font-size: 0;
+}
+#case-index ~ p:has(a[href$="#constructed-systems"]) a { font: 500 .95rem/1.5 var(--sans); }

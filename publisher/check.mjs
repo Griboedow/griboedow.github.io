@@ -199,7 +199,7 @@ for (const row of cases.rows) {
 if (!home.links.some(item=>item.value===chaosOverview+'#explore') ||
     !['explore','atlas-view','atlas-list','atlas-all','atlas-proof','atlas-strip'].every(id=>chaos.ids.has(id)) ||
     !['atlas.js','attractor-maps.js','assets/atlas.css','assets/portrait-filter.css'].every(f=>files.has(f)) ||
-    !pages.has(audit) || !chaos.links.some(link=>link.value===audit) ||
+    !pages.get(audit)?.ids.has('audit-search') || !files.has('audit.js') || !chaos.links.some(link=>link.value===audit) ||
     published.size!==Object.values(cases.counts).reduce((a,b)=>a+b,0) ||
     cases.geometry.some(id=>!published.has(id))) {
   problems.add('Incomplete attractor explorer or case evidence');

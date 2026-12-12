@@ -1,3 +1,4 @@
+import { auditIndex } from './portrait-evidence.mjs';
 import { simulator, questions } from './simulator.mjs';
 import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -143,6 +144,7 @@ try {
       let content = overview ? await withProjectFigures(article,p,output,cache,illustrations) : article;
       if (overview && p.repo === 'chaos-attractor-lab') content = await addAtlas(content,p,cache,output);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
+      if (p.repo === 'chaos-attractor-lab' && path === 'docs/attraction-audit.md') content = await auditIndex(content,p,cache);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}
       <article class="paper">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>

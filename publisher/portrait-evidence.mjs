@@ -96,3 +96,54 @@ export function portraitCard(card, preview) {
   return `<div class="portrait-card" data-keywords="${escape(card.keywords)}">
     <a class="portrait-preview" href="${escape(card.url)}">${preview}${date}</a>${evidence}</div>`;
 }
+
+// Attach the exact registry codes to the existing, readable article tables.
+// Rows are grouped by study in the article. Its order may differ from the JSON.
+export async function auditIndex(html, project, cache) {
+  const data = JSON.parse(await readSource(cache, project, 'records/attraction-audit.json'));
+  const byId = new Map(data.rows.map(row => [row.id, row]));
+  const cases = data.rows.flatMap(row => row.cases);
+  const marker = '<h2 id="case-index">Case index</h2>';
+  const pieces = html.split(marker);
+  if (pieces.length !== 2) throw new Error('Missing or ambiguous case index');
+  let study, i, count = 0;
+  const seen = new Set();
+  const article = pieces[1].replace(/<tr>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>/g,
+    (match, label, status) => {
+      const id = label.match(/<a name="([\w-]+)"/)?.[1];
+      if (id) {
+        if (seen.has(id)) throw new Error('Repeated study ' + id);
+        seen.add(id);
+        study = byId.get(id);
+        i = 0;
+      }
+      const item = study?.cases[i++];
+      if (!item || !Object.hasOwn(attraction, item.attraction) || !Object.hasOwn(chaos, item.chaos))
+        throw new Error('Unmatched case in ' + label);
+      const title = s => s[0].toUpperCase() + s.slice(1);
+      const expected = (item.attractionLabel || title(item.attraction)) + ' · ' + (item.chaosLabel || title(item.chaos));
+      if (status !== escape(expected)) throw new Error('Stale verdict ' + study.id);
+      count++;
+      const inherited = id ? '' : '<strong hidden class="audit-context">' + escape(study.title) + '</strong> ';
+      return '<tr data-study="' + escape(study.id) + '" data-attraction="' + item.attraction + '" data-chaos="' + item.chaos +
+        '"><td>' + inherited + label + '</td><td>' + status + '</td>';
+    });
+  if (count !== cases.length || seen.size !== byId.size) throw new Error('Incomplete case index');
+  const controls = '<form id="audit-search" class="portrait-filter" role="search" aria-label="Search proofs" hidden>' +
+    '<label>Find a result<input type="search" name="q" placeholder="Case, system or theorem"></label>' +
+    choices('Attraction', 'attraction', attraction) + choices('Dynamics', 'chaos', chaos) +
+    '<button type="reset">Reset</button><output aria-live="polite"></output></form>';
+  const page = project.entries.get('docs/attraction-audit.md').url;
+  const countLink = (key, value, text) => '<a href="' + page + '?' + key + '=' + value + '#case-index"><b>' +
+    cases.filter(c => c[key] === value).length + '</b> ' + text + '</a>';
+  const links = '<nav class="audit-links" aria-label="Explore the register">' +
+    '<a href="#case-index"><b>' + count + '</b> case groups</a>' +
+    countLink('chaos', 'entropy', 'entropy bounds') +
+    countLink('chaos', 'separate', 'separate subsystems') +
+    countLink('attraction', 'open', 'attraction questions') + '</nav>';
+  const toc = article.indexOf('<p><a href="#constructed-systems">');
+  if (toc < 0) throw new Error('Missing audit groups');
+  const scope = '<details class="audit-scope"><summary>Scope, counts and verification</summary>' +
+    article.slice(0, toc) + '</details>';
+  return pieces[0].replace('</h1>', '</h1>' + links) + marker + controls + scope + article.slice(toc);
+}

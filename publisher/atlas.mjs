@@ -49,14 +49,14 @@ export async function addAtlas(html, project, cache, output) {
   await writeFile(join(output,'assets/atlas.json'), JSON.stringify(data));
   await writeFile(join(output,'assets/atlas-trials.json'), JSON.stringify(extra));
   const index = project.entries.get('docs/atlas.md').url;
-  const lean = project.entries.get('docs/atlas-formal.md').url;
+  const lean = project.entries.get('docs/atlas-models.md').url;
   const audit = project.entries.get('docs/attraction-audit.md').url;
   const controls = Object.entries(labels).map(([key,title]) =>
     `<button type="button" data-family="${key}" aria-pressed="${key==='solenoid'}">${title}</button>`).join('');
   const fallback = Object.keys(labels).map(key => `<a href="${escape(proofs[key])}">${labels[key]}</a>`).join(' · ');
   const view = `<section class="atlas" id="explore" aria-labelledby="atlas-heading">
     <h2 id="atlas-heading">Which shapes really attract?</h2>
-    <p class="atlas-lead">Explore ${rows.length} selected examples from ${ids.size.toLocaleString('en-US')} parameter sets. Each map has a proof of attraction and mixing. The sets include <a href="${escape(index)}#how-many-shapes-are-different">at least ${geometry.length} distinct geometries</a>.</p>
+    <p class="atlas-lead">Explore ${rows.length} selected examples from ${ids.size.toLocaleString('en-US')} parameter sets. Lean checks attraction, mixing, dense periodic points and positive entropy for each map. The sets include <a href="${escape(index)}#how-many-shapes-are-different">at least ${geometry.length} distinct geometries</a>.</p>
     <div id="atlas-fallback"><p>${fallback}</p></div>
     <div id="atlas-app" hidden>
       <div class="atlas-tabs" role="group" aria-label="Family">${controls}</div>
@@ -90,7 +90,7 @@ export async function addAtlas(html, project, cache, output) {
     </div>
     <nav class="atlas-links" aria-label="Attractor proofs">
       <a href="${escape(index)}">Case tables</a><a href="${escape(proofs.lace)}#one-cube-is-enough">Move one cube</a>
-      <a href="${escape(lean)}">Lean verification</a>
+      <a href="${escape(lean)}">Proofs in Lean</a>
       <a href="${escape(audit)}">Earlier portraits and open questions</a></nav>
     </section>`;
   const marker = '<h2 id="portrait-gallery">';

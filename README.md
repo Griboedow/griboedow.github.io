@@ -16,6 +16,8 @@ The publisher reads the trajectories, polynomial coefficients, interval enclosur
 
 The [Chaos Attractor Lab](https://griboedow.github.io/research/chaos-attractor-lab/#explore) reads the selected examples, geometric representatives, additional trials and evidence from one revision. The publisher checks the finite sample formulas against four Python reference states per example, then tests that every additional map returns finite coordinates. The three browsing modes use the same equations. The companion [case audit](https://griboedow.github.io/research/chaos-attractor-lab/docs/attraction-audit.html) distinguishes results about a specific object from those about a larger attracting set.
 
+The [attraction register](https://griboedow.github.io/research/chaos-attractor-lab/docs/attraction-audit.html#case-index) reads verdicts and proof links from the same commit as the portraits. The build compares every rendered row with its source. Use `?attraction=open#case-index` or `?chaos=entropy#case-index` for direct links. Numeric searches match case labels, while text searches include the theorem and its scope.
+
 The Chaos Attractor Lab gallery is built from the illustrations in the Chaos README and links each preview to its original figure and study notes. Edit the README to add a portrait or change its caption. Each project also has a searchable catalog under **All studies**. Adding a new Markdown study to an existing project requires no change to this repository.
 
 ## Local preview
