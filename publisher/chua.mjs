@@ -9,21 +9,23 @@ import { prefetchSourceFiles } from './sources.mjs';
 // Keep the cards and the error plot readable without an external image host.
 export async function chuaFigures(project, cache, output) {
   const plots = [...project.files].filter(p => /^docs\/assets\/chua-layer-cards\/(?:[AESP]\d\d|overview)\.png$/.test(p));
-  const chart = 'results/chua-layer-forecast/errors.svg';
-  await prefetchSourceFiles(cache, project, [...plots, chart]);
+  const charts = ['errors', 'branch'].map(name => 'results/chua-layer-forecast/' + name + '.svg');
+  await prefetchSourceFiles(cache, project, [...plots, ...charts]);
   const folder = join(output, 'assets', 'chua');
   await mkdir(folder, {recursive:true});
   for (const plot of plots) {
     const bytes = await readSource(cache, project, plot);
     await writeFile(join(folder, plot.split('/').pop()), bytes);
   }
-  // Only serve the restricted vocabulary of plot_errors.py as an SVG.
-  const svg = (await readSource(cache, project, chart)).toString('utf8');
-  const allowed = /<\/?(?:svg|title|desc|g|circle|path|rect|text)\b(?:\s+(?:xmlns|width|height|viewBox|role|aria-labelledby|id|font-family|font-size|font-weight|text-anchor|x|y|cx|cy|d|r|rx|fill|stroke|stroke-width)="[^"<>]*")*\s*\/?>/g;
-  if (svg.replace(allowed,'').includes('<') || /url\s*\(|&|\\/i.test(svg)) throw new Error('Unexpected Chua plot markup');
-  await writeFile(join(folder,'errors.svg'),svg);
+  // Serve only the geometry and labels emitted by the two plot scripts.
+  const allowed = /<\/?(?:svg|title|desc|g|circle|path|rect|text)\b(?:\s+(?:xmlns|width|height|viewBox|role|aria-labelledby|id|font-family|font-size|font-weight|text-anchor|x|y|cx|cy|d|r|rx|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin)="[^"<>]*")*\s*\/?>/g;
+  for (const chart of charts) {
+    const svg = (await readSource(cache, project, chart)).toString('utf8');
+    if (svg.replace(allowed,'').includes('<') || /url\s*\(|&|\\/i.test(svg)) throw new Error('Unexpected Chua plot markup');
+    await writeFile(join(folder,chart.split('/').pop()),svg);
+  }
   const raw = 'https://raw.githubusercontent.com/Griboedow/' + project.repo + '/' + project.sha + '/';
-  return html => html.replaceAll(raw + chart, '/assets/chua/errors.svg')
+  return html => charts.reduce((page, path) => page.replaceAll(raw + path, '/assets/chua/' + path.split('/').pop()), html)
     .replaceAll(raw + 'docs/assets/chua-layer-cards/', '/assets/chua/');
 }
 
@@ -103,7 +105,7 @@ export async function chuaOverview(readme, project, output, cache, figures) {
   </section>`;
   const start = /<p><a href="[^"]*#explore">[^<]*<\/a>[^<]*<a [^\n]*?<\/p>/;
   const gallery = /<h2 id="reading-the-atlas">[\s\S]*?<\/h2>\s*<p>[\s\S]*?<\/p>/;
-  const links = `<nav class="lab-links" aria-label="Read the study"><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">Derivation and proof</a><a href="#reproducibility">Run the code</a><a href="#reading-the-atlas">Numerical atlas</a></nav>`;
+  const links = `<nav class="lab-links" aria-label="Read the study"><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">Derivation and proof</a><a href="${root}research/chua_layer_atlas/BRANCH.html">Why a forecast stops</a><a href="#reproducibility">Run the code</a><a href="#reading-the-atlas">Numerical atlas</a></nav>`;
   const article = readme.replace(start, () => links + tour).replace(gallery, intro => intro + figures);
   if (!article.includes(tour) || !article.includes(figures)) throw new Error('Missing Chua tour or atlas placement in README');
   return article;
