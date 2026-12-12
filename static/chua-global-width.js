@@ -173,6 +173,7 @@ export function probe(bounds,beta) {
 
 function windowList(host,params) {
   const ranges=JSON.parse(document.getElementById('classical-windows').textContent)
+  const corner=new Map(JSON.parse(document.getElementById('corner-windows').textContent).map(r=>[r.id,r]))
   const field=host.querySelector('[name=layer]')
   const box=host.querySelector('.w-limits')
   const ids=Object.keys(ranges).sort(new Intl.Collator('en',{numeric:true}).compare)
@@ -229,6 +230,8 @@ function windowList(host,params) {
     box.replaceChildren()
     const alias=row.window_chart===id?'':' · same window as '+row.window_chart
     add(box,'div',row.peaks+' peaks · '+row.returns+' upward '+(row.returns===1?'return':'returns')+alias)
+    add(box,'div',row.knot||'Nontrivial knot · determinant '+row.determinant)
+    add(box,'a','Inspect the knot diagram').href='../chua-peak-knots/README.html?k='+id+'#peak-knots'
     for(const [name,value] of [['Lower β',row.beta_lower],['Upper β',row.beta_upper],['Width',row.window],['Shortest decimal β · '+row.min_places+' places',row.short_beta],['Near the middle · tolerates ±'+row.center_radius,row.center_beta]]) {
       add(box,'strong',name)
       add(box,'span',value.replace('+/-','±'))
@@ -236,6 +239,18 @@ function windowList(host,params) {
     add(box,'div','Lower and upper neutral multipliers over the limiting period are '+row.neutral.map(x=>x===1?'+1':'−1').join(', ')+'.')
     if(!row.binary64_inside) add(box,'div','No binary64 setting is inside. Keep β in decimal arithmetic.')
     add(box,'div',row.full_box?'Exactly one window and the same counts for every allowed triple of controls.':'The proof here follows one branch on this scan.')
+    if(row.full_box) {
+      const alt=corner.get(row.window_chart)
+      const block=add(box,'details','')
+      block.className='w-corner'
+      add(block,'summary','Change to α = 9.015, h₀ = −1.30 and h₁ = 2.58')
+      add(block,'div','The entire window moves to higher β. The peak and return counts stay fixed.')
+      for(const [title,value] of [['Lower β',alt.beta_lower],['Upper β',alt.beta_upper],['Width',alt.width],['Shortest decimal β',alt.short_beta],['Near the middle · tolerates ±'+alt.center_radius,alt.center_beta]]) {
+        add(block,'strong',title)
+        add(block,'span',value.replace('+/-','±'))
+      }
+      add(block,'a','Why the control change matters').href='../chua-global/SCAN.html#how-much-must-i-retune'
+    }
     const proof=host.querySelector('.w-window-proof')
     proof.textContent=row.full_box?'Proof and other controls':'Proof for this window'
     proof.href='../chua-'+(row.window_proof==='join'?'join/WIDTHS':row.window_proof+'/README')+'.html'

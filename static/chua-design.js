@@ -31,6 +31,7 @@ export function search(rows,p) {
   const metric=p.order || 'radius'
   const out=[]
   for (let r of rows) {
+    if (p.record && r.id!==p.record.trim().toUpperCase()) continue
     if ((p.box && !r.full_box) || (p.binary && !r.binary64_inside) || (p.window && !r.window) || (p.peaks && Number(p.peaks)!==r.peaks) || (p.returns && Number(p.returns)!==r.returns) ||
         (p.sym && p.sym!==String(r.symmetric)) || (p.proof && r.topology!=='certified') ||
         (p.source==='pair' ? r.id!=='P75' && r.id!=='K75' : (p.source && p.source!==r.source)) || (tol && compare(r[p.mode || 'radius'],tol)<0)) continue
@@ -52,6 +53,7 @@ function start(host,rows) {
         <button data-demo="25">A resilient T(2,5)</button><button data-demo="0">All records</button>
       </div>
       <form id="d-form">
+        <label>Record ID<input name="record" maxlength="48" placeholder="e.g. K38" spellcheck="false"></label>
         <label>Peaks of x<input name="peaks" inputmode="numeric" placeholder="Any" maxlength="6"></label>
         <label>Upward returns<input name="returns" inputmode="numeric" placeholder="Any" maxlength="6"></label>
         <label>Knot type<select name="knot"><option value="">Any or unknown</option></select></label>
@@ -97,7 +99,7 @@ function start(host,rows) {
     const topline=node(item,'div','','d-id')
     node(topline,'strong',r.id+(r.inverted?' · inverted':''))
     node(topline,'span',sources[r.source])
-    const label=r.topology==='nontrivial' ? 'Nontrivial knot · determinant 475' : r.knot ? r.knot+(r.topology==='certified'?' · certified':' · numerical diagram') : 'Knot unclassified'
+    const label=r.topology==='nontrivial' ? 'Nontrivial knot · determinant '+r.determinant : r.knot ? r.knot+(r.topology==='certified'?' · certified':' · numerical diagram') : 'Knot unclassified'
     node(item,'div',r.peaks+' peaks · '+r.returns+' upward returns · '+(r.symmetric?'symmetric':'asymmetric'))
     node(item,'div',label,'d-knot')
     const stats=node(item,'div','','d-stats')
@@ -128,8 +130,9 @@ function start(host,rows) {
     const links=node(item,'div','','d-links')
     const link=(text,url)=>{node(links,'a',text).href=url}
     if (r.source==='card' && !r.inverted) link('Explore '+r.id,'../../?orbit='+r.id+'&shift=0#explore')
-    if (r.topology==='nontrivial') link('Knot proof','../../research/chua_layer_atlas/FOX75.html')
-    if (r.source==='peak' && r.topology==='certified') link('Knot proof','../chua-extended-knots/README.html')
+    if (r.id==='K75') link('Fox colouring','../../research/chua_layer_atlas/FOX75.html')
+    link(r.inverted?'Reflect the source diagram':'Diagram signature','../chua-peak-knots/README.html?k='+r.id+(r.inverted?'&mirror=1':'')+'#peak-knots')
+    link('Knot proof','../chua-'+(r.diagram_sha256?'peak-knots':'extended-knots')+'/README.html')
     if (r.radius) link('Tolerance proof','../chua-robust/README.html')
     if (r.id==='P75' || r.id==='K75') link('What happens next?','../chua-contrast/README.html#what-is-born-at-the-lower-endpoint')
     link('Compare layers','../chua-global/README.html?a='+r.id+'&b='+r.id+'#global')

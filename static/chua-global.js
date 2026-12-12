@@ -17,8 +17,20 @@ export function invert(row) {
     row.coefficients.slice().reverse().map(([k,v]) => [-k || 0, v]) : null
   const out = {...row, word, left:row.right, right:row.left, coefficients}
   if (typeof row.outward==='string') out.outward=invertWord(row.outward)
+  if (row.knot&&!row.knot.includes(' # ')) out.knot=row.knot.replace(/,(-?\d+)\)/,(_,n)=>','+(-Number(n))+')')
+  if (row.cubic!=null) out.cubic=-row.cubic||0
   if (row.mixed) out.mixed=row.mixed.slice().reverse()
   return out
+}
+
+// These two numbers separate the 195 knot types in this finite census.
+// Only compare members of that census here.
+export function compareKnots(a,b) {
+  if(!a.alexander || !b.alexander || a.cubic==null || b.cubic==null) return null
+  if(a.alexander!==b.alexander) return 'Different knots even up to reflection.'
+  if(a.cubic===b.cubic) return 'Same knot type.'
+  if(a.cubic===-b.cubic) return 'Distinct knots related by reflection.'
+  return 'Different knots even up to reflection.'
 }
 
 export function mismatch(a,b) {
@@ -124,9 +136,14 @@ function drawWord(parent,label,row) {
     node(crossing,'span','Outward crossings'+(row.J!=null ? ' · J = '+row.J : ''))
     if (row.outward!=null) node(crossing,'span',row.outward===row.word ? 'Same order as above' : shortWord(row.outward))
   }
+  if(row.knot||row.determinant) {
+    const knot=node(item,'div','','g-jones')
+    node(knot,'span','Knot')
+    node(knot,'span',row.knot||'Nontrivial · determinant '+row.determinant)
+  }
   const jones = node(item,'div','','g-jones')
-  node(jones,'span','Jones polynomial ')
-  node(jones,'span',polynomial(row.coefficients))
+  node(jones,'span',row.coefficients?.length?'Jones polynomial':'Jones coefficient c₃')
+  node(jones,'span',row.coefficients?.length?polynomial(row.coefficients):String(row.cubic))
   if (row.ratio!=null) {
     const test=node(item,'div','','g-jones')
     node(test,'span','Lifted determinant ratio')
@@ -251,6 +268,7 @@ function start(host,data) {
       <a href="../chua-global-width/README.html">Measure a window</a>
       <a href="../chua-design/README.html#design">Find settings</a>
     </div>`
+  for(const [key,properties] of Object.entries(data.topology||{})) Object.assign(words[key],properties)
   customPattern(host,words)
   const $ = sel => host.querySelector(sel)
   const first = $('[name=a]'), second = $('[name=b]'), mirror = $('[name=mirror]')
@@ -299,6 +317,8 @@ function start(host,data) {
     status.dataset.outcome=result.result
     node(status,'strong',titles[result.result])
     node(status,'div',explain(result,canInvert))
+    const knotResult=compareKnots(words[a],words[b])
+    if(knotResult) node(status,'div','Selected orbits · '+knotResult,'g-knots')
     node(status,'small','Scope · Primitive, strictly attracting cycles in the four-dimensional atlas box.')
     const tests=[
       [result.direct,words[b],'Direct'],
@@ -330,6 +350,7 @@ function start(host,data) {
         const more=node(proof,'div',id+' shares a component with ','g-family')
         node(more,'a',other).href=pairURL(location.href,id,other,canInvert).href
       }
+      node(proof,'a','Knot diagram for '+id,'g-witness').href='../chua-peak-knots/README.html?k='+id+'#peak-knots'
       const chart=[id,...siblings].find(k=>data.windowIDs.includes(k))
       if(chart&&!tagged.has(chart)) {
         node(proof,'a','Verified β window for '+chart,'g-witness').href='../chua-global-width/README.html?layer='+chart+'#windows'
@@ -342,7 +363,7 @@ function start(host,data) {
       const transformed=invert(words[b])
       const more=node(proof,'details','')
       node(more,'summary','Check the inversion of '+b)
-      node(more,'div','Inversion exchanges L and R, keeps time running forward swaps the two partner tables and replaces x by 1/x in the Jones polynomial.','g-note')
+      node(more,'div','Inversion exchanges L and R, keeps time running forward, swaps the two partner tables and replaces x by 1/x in the Jones polynomial.','g-note')
       drawWord(more,b+' · inverted',transformed)
     }
     if (result.alias?.beta) {

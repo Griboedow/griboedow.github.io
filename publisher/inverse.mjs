@@ -22,10 +22,10 @@ function verifyPairs(data, audit) {
   }
 }
 
-const tools = {global:'index.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
+const tools = {'peak-knots':'diagrams.json',global:'index.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
 
 export async function embedInverse(html, path, project, cache) {
-  const name = /^results\/chua-(design|genealogy|signal|global|global-width)\/README\.md$/.exec(path)?.[1];
+  const name = /^results\/chua-(design|genealogy|signal|global|global-width|peak-knots)\/README\.md$/.exec(path)?.[1];
   if (!name) return html;
   let markup = '<div id="' + name + '"></div>';
   if(name==='global-width') markup=`<div id="global-width">
@@ -37,9 +37,21 @@ export async function embedInverse(html, path, project, cache) {
     const ranges=['results/chua-design/index.json','results/chua-global/scan.json'];
     const settings = 'results/chua-finite-width/settings.json';
     const audit = 'results/chua-global/comparison.json';
+    const named='results/chua-extended-knots/peaks.json'
+    const templates='results/chua-extended-knots/diagrams.json'
+    const census='results/chua-peak-knots/classes.json'
+    const second='results/chua-classical/corner.json'
     const extension='results/chua-global/extended.json';
-    await prefetchSourceFiles(cache,project,name==='global' ? [file,audit,extension,...ranges] : name==='global-width' ? [file,settings,...ranges] : [file]);
+    await prefetchSourceFiles(cache,project,name==='global' ? [file,audit,extension,census,...ranges] : name==='global-width' ? [file,settings,second,...ranges] : name==='peak-knots' ? [file,named,templates,census] : [file]);
     let data = JSON.parse((await readSource(cache,project,file)).toString('utf8'));
+    if(name==='peak-knots') {
+      const known=JSON.parse((await readSource(cache,project,named)).toString('utf8'))
+      if(Object.keys(data).length!==106 || Object.keys(known).length!==9 ||
+        new Set(Object.values(data).map(d=>d.alexander_2_odd)).size!==106) throw Error('Incomplete knot diagrams')
+      const cards=JSON.parse((await readSource(cache,project,templates)).toString('utf8'))
+      const groups=JSON.parse((await readSource(cache,project,census)).toString('utf8'))
+      data=diagramIndex(data,known,cards,groups)
+    }
     if (name==='global' || name==='global-width') {
       const intervals={}
       const list=JSON.parse((await readSource(cache,project,ranges[0])).toString('utf8'));
@@ -55,16 +67,25 @@ export async function embedInverse(html, path, project, cache) {
       }
       for(const row of list) {
         const {id,beta_lower,beta_upper,window,short_beta,center_beta,center_radius,min_places,neutral,
-          binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric}=row
+          binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric,knot,determinant}=row
         if(Object.hasOwn(intervals,id)||![beta_lower,beta_upper,window].every(v=>typeof v==='string' && v.startsWith('[')))
           throw Error('Bad classical interval '+id);
         for(const value of [short_beta,center_beta,row.beta,row.rounded_beta]) {
           if(!probe(bounds,value).hits.includes(window_chart)) throw Error('Unverified interior setting '+id)
         }
         intervals[id]={id,beta_lower,beta_upper,window,short_beta,center_beta,center_radius,min_places,
-          neutral,binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric}
+          neutral,binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric,knot,determinant}
       }
-      if(name==='global') data.windowIDs=Object.keys(intervals);
+      if(name==='global') {
+        data.windowIDs=Object.keys(intervals);
+        const {classes}=JSON.parse((await readSource(cache,project,census)).toString('utf8'))
+        const byId=new Map(classes.flatMap(g=>g.ids.map(id=>[id,g])))
+        data.topology=Object.fromEntries(list.map(r=>{
+          const g=byId.get(r.id)
+          if(g.knot!==(r.knot??r.id) || r.symmetric && g.jones_3!==0) throw Error('Bad knot '+r.id)
+          return [r.id,{knot:r.knot,determinant:r.determinant,alexander:g.alexander_2_odd,cubic:g.jones_3}]
+        }))
+      }
       else markup += '<script type="application/json" id="classical-windows">'+JSON.stringify(intervals).replaceAll('<','\\u003c')+'</script>';
     }
     if (name==='global') {
@@ -79,6 +100,9 @@ export async function embedInverse(html, path, project, cache) {
       verifyPairs(data,ext);
     }
     if (name==='global-width') {
+      const corner=JSON.parse((await readSource(cache,project,second)).toString('utf8'))
+      if(corner.windows.length!==380 || corner.windows.some(r=>!(Number(r.gap_lower_bound)>.03913))) throw Error('Invalid corner comparison')
+      markup+='<script type="application/json" id="corner-windows">'+JSON.stringify(corner.windows).replaceAll('<','\\u003c')+'</script>'
       const intervals=JSON.parse((await readSource(cache,project,settings)).toString('utf8'));
       if (Object.keys(intervals).join(',')!=='54,55,110,151,302') throw Error('Missing strict intervals');
       markup += '<script type="application/json" id="width-intervals">' + JSON.stringify(intervals).replaceAll('<','\\u003c') + '</script>';
@@ -106,8 +130,9 @@ export async function embedInverse(html, path, project, cache) {
 // Cite the very same revision that supplied the page, including its data.
 const distributions = {
   global:['Global components of attracting cycles in Chua’s circuit','index.json','aliases.json','comparison.json','extended.json','scan.json','tile.json','mass.json'],
+  'peak-knots':['Exact knot diagrams of periodic Chua orbits','diagrams.json','classes.json','jones3.json'],
   quartet:['Verified four-cycle coexistence in Chua’s circuit','coexistence.json'],
-  classical:['Chua stability boundaries and oscillation counts','windows.json','counts.json','full.json','global-counts.json'],
+  classical:['Chua stability boundaries and oscillation counts','windows.json','counts.json','full.json','global-counts.json','corner.json'],
   doubled:['Period doubling and symmetry restoration in Chua’s circuit','classical.json','adjacency.json','intermediate.json','intermediate-links.json','partners.json','unknots.json','cables.json'],
   'last-cards':['Classical stability intervals of E02 and E09','classical.json'],
   'finite-width':['Certified beta settings for the single-excursion family','settings.json'],
@@ -116,7 +141,7 @@ const distributions = {
   partner:['Marked crossings of Chua cycles and their inversion partners','partner.json'],
   self:['Lifted knot diagram invariants for symmetric Chua cycles','ratios.json'],
   join:['Connections and isolating boundaries for attracting Chua orbits','paths.json','onsets.json','barriers.json','widths.json','classical.json'],
-  'extended-knots':['Jones polynomials of certified Chua orbits','jones.json','peaks.json'],
+  'extended-knots':['Jones polynomials of certified Chua orbits','jones.json','peaks.json','diagrams.json'],
   stopping:['Global exclusions and bounds on Chua circuit oscillations','cover.csv','visits.csv'],
   separation:['Crossings, linking words and Jones polynomials for 538 Chua records','words.json'],
   rotation:['Interval checks of the period bound in Chua’s circuit','cover.csv'],
@@ -144,4 +169,46 @@ export function dataDescription(project,path,description) {
         contentUrl:'https://raw.githubusercontent.com/Griboedow/'+project.repo+'/'+project.sha+'/'+key};
     })
   };
+}
+
+// Evaluate the torus-knot Alexander formula at −1, using the limit if
+// one exponent is even. A connected sum multiplies the determinants.
+export function determinant(name) {
+  if(name==='unknot') return 1
+  let value=1
+  for(const term of name.split(' # ')) {
+    const m=/^T\((\d+),-?(\d+)\)$/.exec(term)
+    if(!m) throw Error('Unsupported knot '+name)
+    const p=+m[1],q=+m[2]
+    if(p<2 || q<2 || !(p%2 || q%2)) throw Error('Bad exponents')
+    value*=p%2 ? (q%2 ? 1 : p) : q
+  }
+  return value
+}
+
+function diagramIndex(extra,known,cards,census) {
+  const all={...extra,...known,...cards}
+  if(Object.keys(all).length!==538) throw Error('Missing diagram')
+  for(const id of census.intermediate) all[id]={signature:'a',knot:'unknot',crossings:null}
+  const index={}
+  const classes=new Set()
+  const mirrored=new Set()
+  for(const g of census.classes) {
+    const a=g.alexander_2_odd,c=g.jones_3
+    if(!Number.isSafeInteger(c) || BigInt(a)%2n!==1n) throw Error('Invalid invariant')
+    classes.add(a+','+c)
+    mirrored.add(a+','+c).add(a+','+(-c))
+    for(const id of g.ids) {
+      const row=all[id]
+      if(!row?.signature || Object.hasOwn(index,id) || (row.knot==='nontrivial'?id:row.knot)!==g.knot)
+        throw Error('Inconsistent knot '+id)
+      const det=row.determinant??determinant(row.knot)
+      if(!Number.isSafeInteger(det) || !(det%2)) throw Error('Invalid determinant '+id)
+      index[id]={signature:row.signature,knot:row.knot,determinant:det,crossings:row.crossings,
+        alexander:a,jones:c}
+    }
+  }
+  if(Object.keys(index).length!==541 || classes.size!==118 || mirrored.size!==195)
+    throw Error('Incomplete knot census')
+  return index
 }

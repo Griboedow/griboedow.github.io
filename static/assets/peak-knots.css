@@ -1,0 +1,17 @@
+#peak-knots{font:400 1rem/1.5 var(--sans);border:1px solid #bdd5d1;border-radius:12px;padding:clamp(.85rem,2.4vw,1.5rem);margin:1.6rem 0;scroll-margin-top:1rem}
+#peak-knots h2{margin:0;color:#163e45;font:650 1.25rem/1.4 var(--sans)}
+#peak-knots p{font:inherit;margin:.5rem 0 1rem}
+#peak-knots svg{display:block;width:100%;margin:1rem 0;cursor:crosshair}
+#peak-knots svg text{font:14px var(--sans);fill:#143f45}
+#peak-knots .pk-choices,#peak-knots .pk-links{display:flex;flex-wrap:wrap;gap:.45rem;align-items:end}
+#peak-knots .pk-links{gap:1.2rem;margin:1.1rem 0 0}
+#peak-knots button,#peak-knots select{display:block;min-height:44px;background:white;border:1px solid #729591;border-radius:.38rem;font:600 .94rem var(--sans);padding:.66rem;color:#164e4a;cursor:pointer}
+#peak-knots button:hover{background:#e5f3ef}
+#peak-knots .pk-detail{border-left:4px solid #1d756d;padding:.8rem 1rem;background:#edf5f2;overflow-wrap:anywhere}
+#peak-knots .pk-detail p{margin-bottom:0}
+#peak-knots summary{cursor:pointer;font-weight:600;margin-top:1rem}
+@media(max-width:540px){#peak-knots svg text{font-size:18px}#peak-knots .pk-links{gap:.7rem}}
+#peak-knots .pk-invert{display:flex;align-items:center;gap:.45rem;min-height:44px;cursor:pointer}
+#peak-knots .pk-invert input{width:1.12rem;height:1.12rem;flex-shrink:0;accent-color:#147870}
+#peak-knots select,#peak-knots button,#peak-knots label{max-width:100%}
+#peak-knots .pk-reflect{font:inherit;color:inherit}

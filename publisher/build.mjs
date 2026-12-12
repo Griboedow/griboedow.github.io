@@ -152,6 +152,7 @@ try {
   const chuaStudies = slug('Griboedow/chua-gpu-atlas').entries;
   const descriptions = {
     'global/README':'Compare any two of 541 Chua orbit records. See which orbits share a layer, what separates them, and how to check the proof.',
+    'peak-knots/README':'Explore 541 Chua orbits, 118 knot types and their mirrors. Compare knot invariants and reconstruct exact diagrams in Regina.',
     'quartet/README':'Four stable periodic orbits coexist in Chua’s circuit. Two have five voltage peaks and two have 38. Test the exact setting and its tolerance.',
     'global/SCAN':'Find exact decimal settings, tolerance bounds, coexisting orbits and shared endpoints in 517 certified Chua stability windows.',
     'classical/README':'Follow stability boundaries of attracting Chua orbits as the three other controls change. Reproduce the interval proofs.',

@@ -33,7 +33,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
   const spectrum = repo === 'chua-cantor-spectrum';
   const language = url.endsWith('.ru.html') ? 'ru' : 'en';
   if (spectrum && !image) image = projectUrl(repo) + 'figures/spectrum.png';
-  const inverse = chua && /\/results\/chua-(design|signal|genealogy|global|global-width)\/README\.html$/.exec(url)?.[1];
+  const inverse = chua && /\/results\/chua-(design|signal|genealogy|global|global-width|peak-knots)\/README\.html$/.exec(url)?.[1];
   const simulator = chua && url.endsWith('/chua-simulator.html');
   const faq = chua && url.endsWith('/chua-faq.html');
   if (chua && !image && (projectOverview || simulator || inverse || faq || url.includes('chua-layer-forecast'))) {

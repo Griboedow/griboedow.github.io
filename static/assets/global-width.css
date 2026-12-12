@@ -37,3 +37,5 @@
 #global-width .w-matches{padding:.9rem 1rem;border-left:.3rem solid #1d756d;margin:1rem 0;background:#edf5f2}
 #global-width .w-limits div+div,#global-width .w-matches div,#global-width .w-limits span+div{margin-top:.55rem}
 #global-width :is(#windows,#scan){scroll-margin-top:1.2rem}
+#global-width .w-corner{border-top:1px solid #aacdc4;margin-top:.85rem;padding-top:.85rem}
+#global-width .w-corner summary{font-size:1rem}
