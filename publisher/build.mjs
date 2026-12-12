@@ -1,4 +1,4 @@
-import { addFrontier } from './frontier.mjs';
+import { addFrontier, addLoopTest } from './frontier.mjs';
 import { auditIndex } from './portrait-evidence.mjs';
 import { embedInverse, dataDescription } from './inverse.mjs';
 import { simulator, questions } from './simulator.mjs';
@@ -172,6 +172,7 @@ try {
       let content = overview ? await withProjectFigures(article,p,output,cache,illustrations) : article;
       if (overview && p.repo === 'chaos-attractor-lab') content = await addAtlas(content,p,cache,output);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/frontier.md') content = await addFrontier(content,p,cache,output);
+      if (p.repo === 'chaos-attractor-lab' && path === 'docs/frontier-marked.md') content = addLoopTest(content);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
       if (p.repo === 'chaos-attractor-lab' && path === 'docs/attraction-audit.md') content = await auditIndex(content,p,cache);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}

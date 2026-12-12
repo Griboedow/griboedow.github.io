@@ -5,6 +5,7 @@ import sanitizeHtml from 'sanitize-html';
 import { catalogUrl, documentUrl, projectUrl, names, site } from './layout.mjs';
 import { featured } from './featured.mjs';
 import { grid } from '../static/cube-pair.js';
+import { basis, directions, testLoops } from '../static/marked-model.js';
 import { families } from '../static/frontier-models.js';
 import { portraitSource } from './project-figures.mjs';
 
@@ -177,6 +178,30 @@ if (!linksTo(home, contents) || !linksTo(home, spectrum + 'README.ru.html') ||
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
 const shapeLab = chaosOverview + 'docs/frontier.html';
+const markedPage=pages.get(chaosOverview+'docs/frontier-marked.html');
+if (!['experiment','jt-loops','jt-status','jt-even','jt-odd','jt-link'].every(id=>markedPage?.ids.has(id)) ||
+    !['marked.js','marked-model.js','assets/marked.css'].every(f=>files.has(f))) {
+  problems.add('Incomplete joint transport experiment');
+}
+for (const k of [2,3,4]) {
+  const count=1<<k;
+  const probes=basis(k);
+  for (const shift of [0,1]) {
+    const complete=testLoops(k,probes,shift);
+    if(complete.rank!==k || complete.witness || complete.survivors[shift]!==count ||
+       complete.survivors[1-shift]!==0 || complete.sheets!==[16,256,8192][k-2]) {
+      problems.add('Incorrect outcome for a basis of loops');
+    }
+    for (const v of directions(k)) {
+      const partial=testLoops(k,probes.slice(0,-1).concat(v),shift);
+      if (v<count/2 ? (partial.rank!==k-1 || partial.witness!==count/2 ||
+          partial.survivors[0]!==partial.survivors[1] || !partial.aligned ||
+          partial.aligned.some((kept,i)=>kept!==partial.tiles[0][i])) : partial.survivors[shift]!==count) {
+        problems.add('Incorrect outcome for a dependent or completing loop');
+      }
+    }
+  }
+}
 const labPage = pages.get(shapeLab);
 const labLinks = new Set(chaos.links.map(({value})=>new URL(value,site+chaosOverview).href)
   .filter(url=>url.startsWith(site+shapeLab+'?family=') && url.endsWith('#viewer')));

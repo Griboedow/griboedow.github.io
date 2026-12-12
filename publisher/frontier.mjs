@@ -52,3 +52,27 @@ export async function addFrontier(html, project, cache, output) {
   if (anchor<0) throw new Error('Missing proof list after viewer');
   return html.slice(0,anchor)+viewer+html.slice(anchor);
 }
+
+export function addLoopTest(html) {
+  const anchor = html.indexOf('<h2 ');
+  if (anchor<0) throw new Error('Missing loop threshold');
+  const controls = `<section class="joint" id="experiment" aria-label="Joint loop test" hidden>
+    <div class="jt-head"><strong>Carry the same labels around several loops</strong>
+      <label>Threshold <select id="jt-size"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+    <div class="jt-field">
+      <div class="jt-pair">
+        <div><span>Space A</span><strong id="jt-left"></strong><canvas aria-hidden="true" id="jt-even" width="512" height="512"></canvas></div>
+        <div><span>Space B</span><strong id="jt-right"></strong><canvas aria-hidden="true" id="jt-odd" width="512" height="512"></canvas></div>
+      </div>
+      <div id="jt-legend"></div>
+      <button id="jt-align" type="button" aria-pressed="false">Match the labels</button>
+    </div>
+    <div class="jt-actions">
+      <div class="jt-head"><strong>Loop directions</strong><label>Return shift <select id="jt-rule">
+        <option value="0">Zero</option><option value="1">Last bit</option></select></label></div>
+      <div role="group" id="jt-loops" aria-label="Toggle binary loop directions"></div>
+      <div class="jt-out" aria-live="polite" aria-atomic="true"><strong id="jt-status"></strong><div id="jt-detail"></div></div>
+      <div class="jt-links"><button id="jt-add">Add a direction</button><button id="jt-clear">Clear</button><a id="jt-link" href="#experiment">Link to this test</a></div>
+    </div></section>`;
+  return html.slice(0,anchor)+controls+html.slice(anchor);
+}

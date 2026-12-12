@@ -1,0 +1,36 @@
+.joint[hidden] {display:none!important}
+.joint {margin:1.75rem 0 2.5rem;font:450 1rem/1.45 var(--sans);background:#f0f5f3;border:1px solid #bfd2ce;border-radius:12px;overflow:hidden;scroll-margin-top:.6rem}
+.jt-head,.jt-links,#jt-loops {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.jt-head {justify-content:space-between}
+.joint>.jt-head {padding:1rem 1.4rem}
+.jt-head strong {font-weight:680}
+.jt-head label {color:#31525b;font-size:.94rem}
+.joint button,.joint select {font:600 .94rem var(--sans);min-height:44px;padding:.55rem .85rem;color:var(--ink);background:white;border:1px solid #aebebe;cursor:pointer;border-radius:6px}
+.joint select {margin-left:.3rem}
+.joint button:hover {background:#ddf0ed;border-color:#76a29c}
+.joint button[aria-pressed=true],#jt-add {background:#0d5758;border-color:#0d5758;color:white}
+.joint :focus-visible {outline:3px solid #da7611;outline-offset:2px}
+.jt-field {background:#061a27;color:#fff;padding:1.4rem}
+.jt-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7%;text-align:center;max-width:620px;margin:auto}
+.jt-pair canvas {display:block;width:100%;margin:.75rem auto .5rem;max-height:210px;object-fit:contain}
+.jt-pair span {font:620 .82rem var(--sans);letter-spacing:.085em;text-transform:uppercase}
+.jt-pair strong {display:block;font:550 clamp(1.45rem,4vw,2.4rem)/1.12 var(--serif);font-variant-numeric:tabular-nums;margin-top:.25rem}
+#jt-left {color:#85ebce}
+#jt-right {color:#ffbc74}
+#jt-legend {color:#c3d6e0;max-width:32rem;text-align:center;margin:1rem auto 0;font-size:.9rem}
+.jt-actions {padding:1.2rem 1.4rem}
+#jt-loops {margin:.75rem 0 1.15rem;gap:.4rem}
+#jt-loops button {font:600 1rem ui-monospace,monospace;letter-spacing:.045em}
+.jt-out {padding:1rem 0;border-top:1px solid #bdd2cf}
+#jt-detail {font-size:.97rem;color:#35515a;margin-top:.35rem}
+.joint .jt-links a {font-size:.94rem;margin-left:auto}
+@media (max-width:560px){
+  .joint>.jt-head,.jt-actions,.jt-field {padding:.9rem}
+  #jt-loops button {padding:.4rem .55rem}
+  .joint .jt-links a {margin-left:0;line-height:2.5rem}
+  .jt-head {gap:.4rem}
+  .jt-pair {gap:4%}
+}
+#jt-align {display:block;margin:.85rem auto 0;background:#173643;color:white;border:1px solid #536e79}
+#jt-align[aria-pressed=true] {background:#a6e7d4;color:#061a27}
+#jt-align:disabled {background:transparent;color:#c3d6e0;cursor:default;border:1px dashed #536e79}
