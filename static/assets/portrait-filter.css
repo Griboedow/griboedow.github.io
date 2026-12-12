@@ -1,0 +1,131 @@
+.paper .portrait-guide {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font: 400 .98rem/1.5 var(--sans);
+}
+
+.portrait-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .55rem .75rem;
+  padding: .8rem 1rem;
+  margin-bottom: 1.25rem;
+  background: #edf3f2;
+  border-radius: .4rem;
+  font: 600 .9rem/1.4 var(--sans);
+}
+
+.portrait-filter label { display: grid; gap: .3rem; min-width: 0; }
+
+.portrait-filter :is(input, select, button) {
+  width: 100%;
+  min-width: 0;
+  height: 2.65rem;
+  border: 1px solid #8ea6aa;
+  border-radius: .25rem;
+  padding-inline: .5rem;
+  background: white;
+  color: var(--ink);
+  font: 400 1rem var(--sans);
+}
+
+.portrait-filter :is(button, select) { cursor: pointer; }
+.portrait-filter button { color: var(--link); font-weight: 600; }
+.portrait-filter select:focus-visible { outline: 3px solid #cd7115; outline-offset: 3px; }
+.portrait-filter output { grid-column: 1 / -1; color: var(--muted); font-weight: 500; }
+
+.paper .portrait-gallery { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+
+.portrait-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: white;
+  font: 450 .87rem/1.4 var(--sans);
+}
+
+.portrait-gallery .portrait-card a { display: block; border: 0; }
+.portrait-gallery .portrait-preview { flex: 1; }
+.portrait-card .figure-title { padding-bottom: .2rem; }
+.portrait-date time { white-space: nowrap; }
+.portrait-date { display: block; padding: 0 .8rem .65rem; color: var(--muted); font: 400 .82rem var(--sans); }
+.portrait-gallery .portrait-card :is(.portrait-evidence, .portrait-diagnostic) {
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 .4rem .4rem;
+  color: var(--link);
+  background: #f3f8f6;
+  padding: .35rem .8rem;
+  font: inherit;
+}
+.portrait-gallery .portrait-card .portrait-diagnostic { color: var(--muted); background: transparent; padding-block: .6rem; }
+.portrait-evidence span { display: block; padding-block: .28rem; }
+.portrait-evidence b { display: block; font-weight: 650; text-decoration: underline; }
+.portrait-gallery .portrait-card .portrait-evidence:is(:hover, :focus-visible) { background: #e4f2ee; }
+
+@media (max-width: 880px) {
+  .portrait-filter { grid-template-columns: 1fr 1fr auto; }
+  .portrait-filter label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .portrait-filter { padding: .65rem; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; }
+  .portrait-filter label:not(:first-child) { grid-column: 1 / -1; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; }
+  .portrait-filter button { grid-column: 2; grid-row: 4; }
+  .portrait-filter output { grid-column: 1; grid-row: 4; align-self: center; }
+}
+@media (max-width: 480px) {
+  .paper .portrait-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portrait-date, .portrait-gallery .portrait-card :is(.portrait-evidence, .portrait-diagnostic) { padding-inline: .55rem; }
+}
+@media (max-width: 350px) {
+  .portrait-filter label:not(:first-child) { grid-template-columns: none; }
+  .paper .portrait-gallery { grid-template-columns: 1fr; }
+}
+.portrait-return {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+  margin: -.55rem 0 1.25rem;
+  font: 550 .94rem/1.5 var(--sans);
+}
+
+/* Only the verdict tables in the audit follow its case index. The earlier
+   grid certificates retain their tabular, horizontally scrollable layout. */
+#case-index ~ table a[name] { scroll-margin-block-start: 1.5rem; }
+#case-index ~ table tr:has(a:target) { background: #e4f2ee; }
+#case-index ~ table td:nth-child(3) a {
+  display: inline-block;
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  #case-index ~ table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #case-index ~ table tbody { display: block; }
+  #case-index ~ table tr {
+    display: grid;
+    padding: .8rem .65rem;
+    gap: .55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  #case-index ~ table td { padding: 0; border: 0; }
+  #case-index ~ table td:first-child strong { display: block; font-size: 1.1rem; }
+  #case-index ~ table td:nth-child(2)::before { content: "Attraction · Dynamics"; }
+  #case-index ~ table td:nth-child(3)::before { content: "Result and evidence"; }
+  #case-index ~ table td:nth-child(4)::before { content: "Scope"; }
+  #case-index ~ table td::before {
+    display: block;
+    font: 650 .82rem/1.5 var(--sans);
+    color: var(--link);
+  }
+  #case-index ~ table td:nth-child(3) a { min-width: 2rem; line-height: 2; }
+}

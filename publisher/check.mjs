@@ -163,6 +163,26 @@ for (const file of files) {
   }
 }
 const home = pages.get('/');
+const chaos = pages.get(chaosOverview);
+const audit = chaosOverview + 'docs/attraction-audit.html';
+const cases = JSON.parse(await readFile(join(dist,'assets/atlas.json'),'utf8'));
+const trials = JSON.parse(await readFile(join(dist,'assets/atlas-trials.json'),'utf8'));
+const published = new Set(cases.rows.concat(trials).map(row=>row.id));
+const caseLinks = pages.get(chaosOverview+'docs/atlas.html')?.links ?? [];
+for (const row of cases.rows) {
+  const jump = chaosOverview+'?case='+row.id+'#explore';
+  if (!caseLinks.some(({value})=>new URL(value,site+chaosOverview).href===site+jump)) {
+    problems.add('Missing example link '+jump);
+  }
+}
+if (!home.links.some(item=>item.value===chaosOverview+'#explore') ||
+    !['explore','atlas-view','atlas-list','atlas-all','atlas-proof','atlas-strip'].every(id=>chaos.ids.has(id)) ||
+    !['atlas.js','attractor-maps.js','assets/atlas.css','assets/portrait-filter.css'].every(f=>files.has(f)) ||
+    !pages.has(audit) || !chaos.links.some(link=>link.value===audit) ||
+    published.size!==Object.values(cases.counts).reduce((a,b)=>a+b,0) ||
+    cases.geometry.some(id=>!published.has(id))) {
+  problems.add('Incomplete attractor explorer or case evidence');
+}
 const chua = projectUrl('chua-gpu-atlas');
 const tour = pages.get(chua);
 const gallery = pages.get(chua + 'docs/chua-layer-cards.html');

@@ -6,6 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
 import { createFeaturedImages } from './featured.mjs';
+import { addAtlas } from './atlas.mjs';
 import { withProjectFigures } from './project-figures.mjs';
 import { chuaFigures, linkCards } from './chua.mjs';
 import { loadSupplements } from './supplements.mjs';
@@ -51,7 +52,8 @@ function projectNav(project, view, catalogIds = '') {
   const origin = view === 'overview' ? '<span aria-current="page">Project overview</span>' : `<a href="${overview}">${name}</a>`;
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
-    `<a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>` : '';
+    `<a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
+    : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}#explore">Explore</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
     <span aria-hidden="true">/</span>${directory}${quick}</nav>`;
@@ -138,8 +140,10 @@ try {
       const origin = 'https://github.com/Griboedow/' + p.repo;
       const overview = path === 'README.md';
       const article = /<h1[ >]/.test(html) ? html : '<h1>' + escape(title) + '</h1>' + html;
+      let content = overview ? await withProjectFigures(article,p,output,cache,illustrations) : article;
+      if (overview && p.repo === 'chaos-attractor-lab') content = await addAtlas(content,p,cache,output);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}
-      <article class="paper">${overview ? await withProjectFigures(article,p,output,cache,illustrations) : article}</article>
+      <article class="paper">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>
       <span> · revision ${p.sha.slice(0,7)}</span></div><a href="${overview ? catalog : projectUrl(p.repo)}">${overview ? 'All studies' : escape(p.title)}</a></aside></div>`;
       const description = summary(html,title + ' — ' + p.title);

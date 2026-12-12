@@ -26,19 +26,21 @@ export function layout({ title, description, url, body, math = false, type = 'we
     : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
     : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';
   const fullTitle = title + topic + ' · Nikolai Kochkin';
+  const chaos = repo === 'chaos-attractor-lab';
+  if (chaos && projectOverview && !image) image = '/assets/chaos-two-ring-orbit.webp';
   const chua = repo === 'chua-gpu-atlas';
   const simulator = chua && url.endsWith('/chua-simulator.html');
   const faq = chua && url.endsWith('/chua-faq.html');
   if (chua && !image && (projectOverview || simulator || faq || url.includes('chua-layer-forecast'))) {
     image = '/assets/chua-periodic-orbit-layers.webp';
   }
-  const metadata = chua && index ? {
+  const metadata = (chua || chaos) && index ? {
     '@context':'https://schema.org', '@type':type === 'article' ? 'TechArticle' : 'WebPage',
     name:title, headline:title, description, url:site + url, inLanguage:'en',
     ...(image && { image:site + image }),
     author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
     isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
-    about:{ '@type':'Thing', name:'Chua’s circuit' },
+    about:{ '@type':'Thing', name:chua ? 'Chua’s circuit' : 'Attractors in dynamical systems' },
     ...(simulator && { mainEntity: {
       '@type':'WebApplication', name:'Chua’s circuit simulator',
       url:site + url, applicationCategory:'EducationalApplication', operatingSystem:'Any',
@@ -58,6 +60,8 @@ ${image ? '<meta property="og:image" content="' + site + escape(image) + '">' : 
 ${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).replaceAll('<','\\u003c') + '</script>' : ''}
 <link rel="stylesheet" href="/assets/site.css">
 ${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type="module" src="/chua-simulator.js"></script>' : ''}
+${chaos && (projectOverview || url.endsWith('/docs/attraction-audit.html')) ? '<link rel="stylesheet" href="/assets/portrait-filter.css">' : ''}
+${chaos && projectOverview ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/atlas.js"></script>' : ''}
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}
 ${projectOverview ? '<link rel="stylesheet" href="/assets/project-figures.css"><script defer src="/legacy-catalog.js"></script>' : ''}

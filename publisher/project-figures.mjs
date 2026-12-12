@@ -6,6 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 import { createThumbnail } from './featured.mjs';
 import { escape, projectUrl } from './layout.mjs';
 import { prefetchSourceFiles } from './sources.mjs';
+import { annotatePortraits, evidenceControls, portraitCard } from './portrait-evidence.mjs';
 
 const markdown = new MarkdownIt();
 
@@ -46,28 +47,50 @@ async function projectCards(project, output, cache, illustrations) {
   return cards;
 }
 
+const dateCaption = String.raw`(?:\s*<p><em>(?:First recorded portrait|Drawn): <strong>[^<>]+<\/strong>[^<>]*<\/em><\/p>)?`;
+
 function onDemandPortraits(readme) {
   // The portrait renderer publishes a WebP rotation and PNG still with the
   // same basename. Match adjacent figures only, allowing their dated captions.
-  const date = String.raw`(?:\s*<p><em>First recorded portrait: <strong>[^<>]+<\/strong>[^<>]*<\/em><\/p>)?`;
   const pairs = new RegExp(
-    String.raw`<p><img src="(?<base>https:\/\/raw\.githubusercontent\.com\/Griboedow\/chaos-attractor-lab\/[a-f0-9]{40}\/docs\/assets\/portraits\/[\w-]+)\.webp" alt="(?<motionAlt>[^"]*)"[^>]*><\/p>(?<motionDate>${date})\s*` +
-    String.raw`<p>(?<still><img src="\k<base>\.png" alt="[^"]*"[^>]*>)<\/p>(?<stillDate>${date})`,
+    String.raw`<p><img src="(?<base>https:\/\/raw\.githubusercontent\.com\/Griboedow\/chaos-attractor-lab\/[a-f0-9]{40}\/docs\/assets\/portraits\/[\w-]+)\.webp" alt="(?<motionAlt>[^"]*)"[^>]*><\/p>(?<motionDate>${dateCaption})\s*` +
+    String.raw`<p>(?<still><img src="\k<base>\.png" alt="[^"]*"[^>]*>)<\/p>(?<stillDate>${dateCaption})`,
     'g'
   );
-  const transformed = readme.replace(pairs, (...args) => {
+  return readme.replace(pairs, (...args) => {
     const { base, motionAlt, motionDate, still, stillDate } = args.at(-1);
-    const dates = [...new Set([motionDate.trim(), stillDate.trim()])].join('');
+    // A rotation often inherits its first date from the accompanying still.
+    // Prefer the still's exact date in that case, preserving distinct dates.
+    const motion = motionDate.trim(), photo = stillDate.trim();
+    const dates = motion === photo || motion.replace('First recorded portrait:', 'Drawn:') === photo
+      ? photo : motion + photo;
     return `<figure class="portrait-pair">${still}<figcaption><div class="portrait-controls"><a href="${base}.webp" data-motion-alt="${motionAlt}">Open animation file</a></div>${dates}</figcaption></figure>`;
   });
-  return transformed === readme ? readme : transformed + '\n<script defer src="/portraits.js"></script>';
+}
+
+// Place navigation *after* the original caption, never between image and date.
+function portraitNavigation(html, cards) {
+  const sources = new Map([...cards].map(([key, card]) => [escape(key), card]));
+  const block = new RegExp(
+    String.raw`<figure class="portrait-pair"><img id="figure-([^"]+)"[^>]*>[\s\S]*?<\/figure>|` +
+    String.raw`<p><img id="figure-([^"]+)"[^>]*><\/p>${dateCaption}`, 'g');
+  return html.replace(block, (figure, pair, still) => {
+    const card = sources.get(pair || still);
+    if (!card) return figure;
+    const evidence = card.evidence ? `<a href="${escape(card.evidence)}">Case evidence</a>` : '';
+    const cases = (card.explore || []).map(p =>
+      `<a href="?case=${encodeURIComponent(p.id)}#explore" title="${escape(p.name)}">Explore Case ${escape(p.label)}</a>`).join('');
+    return `${figure}<div class="portrait-return">${cases}${evidence}<a href="#portrait-gallery">Back to gallery</a></div>`;
+  });
 }
 
 function figureLinks(figures, label, gallery = false) {
-  const links = figures.map(({ url, image, title, alt, width, height, background }, i) => {
+  const links = figures.map((card, i) => {
+    const { url, image, title, alt, width, height, background } = card;
     const style = background ? ` style="background-color:${background}"` : '';
     const size = width && height ? ` width="${width}" height="${height}"` : '';
-    return `<a href="${escape(url)}"><span class="figure-preview"${style}><img src="${escape(image)}" alt="${escape(alt)}"${size}${gallery && i >= 3 ? ' loading="lazy"' : ''} decoding="async"></span><span class="figure-title">${escape(title)}</span></a>`;
+    const preview = `<span class="figure-preview"${style}><img src="${escape(image)}" alt="${escape(alt)}"${size}${gallery && i >= 3 ? ' loading="lazy"' : ''} decoding="async"></span><span class="figure-title">${escape(title)}</span>`;
+    return gallery ? portraitCard(card, preview) : `<a href="${escape(url)}">${preview}</a>`;
   }).join('\n');
   return `<nav class="project-figures${gallery ? ' portrait-gallery' : ''}" aria-label="${label}">${links}</nav>`;
 }
@@ -126,8 +149,9 @@ async function portraitGallery(readme, project, output, cache) {
     await mkdir(dirname(file), { recursive: true });
     Object.assign(card, await createThumbnail(project, card.path, file, cache, 448));
   }
+  const audit = await annotatePortraits(project, cache, portraits);
   const [intro, ...sections] = illustrated.split(/(?=<h2 id=")/);
-  let body = sections.join('');
+  let body = portraitNavigation(sections.join(''), portraits);
   let originalContents = '';
   body = body.replace(/^<h2 id="contents">Contents<\/h2>\s*(<ul>[\s\S]*?<\/ul>)/, (_, links) => {
     originalContents = links;
@@ -136,13 +160,17 @@ async function portraitGallery(readme, project, output, cache) {
   const firstChapter = /<h2 id="([^"]+)">/.exec(body)?.[1];
   const hasIndex = body.includes('<h2 id="research-index">');
   const contents = `<nav class="readme-contents" id="contents" aria-label="Contents"><strong>Contents</strong>
+    <a href="#explore">Explore attractors</a>
     <a href="#portrait-gallery">Portrait gallery</a>
     ${firstChapter ? `<a href="#${firstChapter}">Models and equations</a>` : ''}
     ${hasIndex ? '<a href="#research-index">Research index</a>' : ''}</nav>`;
-  const gallery = '<h2 id="portrait-gallery">Portrait gallery</h2>' + figureLinks([...portraits.values()], 'Attractor portraits', true);
+  // Keep the interactive families together, retaining README order within groups.
+  const cards = [...portraits.values()].sort((a,b) => Number(!!b.explore) - Number(!!a.explore));
+  const gallery = '<h2 id="portrait-gallery">Portrait gallery</h2>' + evidenceControls(audit)
+    + figureLinks(cards, 'Attractor portraits', true);
   const moreLinks = originalContents ? '<details class="readme-index"><summary>Links by topic</summary>' + originalContents + '</details>' : '';
   body = hasIndex ? body.replace('<h2 id="research-index">Research index</h2>', heading => heading + moreLinks) : body + moreLinks;
-  return intro + contents + gallery + body;
+  return intro + contents + gallery + body + '\n<script defer src="/portraits.js"></script>';
 }
 
 export async function withProjectFigures(readme, project, output, cache, illustrations) {
