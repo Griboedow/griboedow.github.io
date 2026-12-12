@@ -8,6 +8,7 @@ import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sanitizeHtml from 'sanitize-html';
+import { addTwins } from './twins.mjs';
 import { addSpectrum } from './spectrum.mjs';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
@@ -55,9 +56,9 @@ async function publishSpectrum(project) {
   project.attachments = new Map([[path, url]]);
   project.articleUrl = project.entries.get('docs/README.md').url;
   const descriptions = {
-    'README.md': 'One fixed input produces every response dimension from 2 to 2.5 as the second clock changes.',
-    'README.ru.md': 'Как построить сигнал, при котором размерность отклика системы Чуа возрастает с 2 до 2,5 на канторовом множестве отношений частот.',
-    'docs/README.md': 'A single forced Chua circuit realizes a continuum of sharp Cantor levels. Twelve chapters on spectrum construction, switching and observation times.',
+    'README.md': 'Turn one clock to select knotted tori and a Cantor set of solid responses in a forced Chua circuit.',
+    'README.ru.md': 'Как один сигнал даёт узловые торы и открытый шар в системе Чуа. Почему даже корреляции третьего порядка не определяют объём.',
+    'docs/README.md': 'Nineteen chapters on forced Chua trajectories, from sharp dimension spectra to identical lag statistics, knots and continuous densities.',
     'docs/01-system.md': 'Two clocks drive a stable Chua circuit. We derive the steady solution and explain when the phase image equals the trajectory closure.',
     'docs/02-cantor.md': 'An explicit input makes the response dimension equal to 5/2 on a Cantor set and 2 at all other irrational frequency ratios.',
     'docs/03-bound.md': 'Fourier estimates bound the Hausdorff and packing dimensions of the frequency ratios that can produce a large response dimension.',
@@ -69,6 +70,13 @@ async function publishSpectrum(project) {
     'docs/10-explicit.md': 'A deterministic algorithm selects the Fourier coefficients for one Cantor set or a full spectrum. It can extend prescribed finite experiments.',
     'docs/11-switching.md': 'An explicit input preserves the dimension jump from 2 to 2.5 through four transverse crossings per cycle in the nonlinear Chua circuit.',
     'docs/12-observation.md': 'Distance to the Cantor set gives a joint covering law. Continued fractions of the frequency ratio control the time needed to fill a steady response.',
+    'docs/13-volume.md': 'Positive volume can occur at precisely any prescribed countable set of ratios at the critical one-half Hölder exponent.',
+    'docs/14-interior.md': 'One input gives continuous time densities and open balls on an irrational Cantor set of the largest possible Hausdorff dimension.',
+    'docs/15-twins.md': 'Explore two signals with identical Fourier magnitudes and different interiors. A countable family hides the choices even from third-order data.',
+    'docs/16-two-tones.md': 'Two sine waves in the switching circuit give a scalar reduction, a narrow necessary time window for a jump and two regimes with exact dimension two.',
+    'docs/17-knots.md': 'A single trigonometric polynomial selects any finite ordered list of knotted tori by varying one frequency. A rougher input can also fill a ball.',
+    'docs/18-rigidity.md': 'A genuinely two-angle drive can collapse the phase image to a curve at most once. A smooth example produces infinitely many shrinking loops.',
+    'docs/19-critical.md': 'A Cantor set reaches the sharp dimension in every cylinder with jointly continuous time densities. The same open ball works across a whole cylinder.',
     'docs/07-references.md': 'Related work on almost periodic trajectories, exceptional frequency ratios and dimension distortion, with references for the initial constructions.',
   };
   for (const [path, description] of Object.entries(descriptions)) project.entries.get(path).description = description;
@@ -200,6 +208,7 @@ try {
       const {path,title,url} = entry;
       let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
       if (p.repo === 'chua-cantor-spectrum' && path === 'docs/09-spectrum.md') html = addSpectrum(html);
+      if (p.repo === 'chua-cantor-spectrum' && path === 'docs/15-twins.md') html = addTwins(html);
       if (localFigures && !entry.html) {
         html = await embedInverse(localFigures(html), path, p, cache);
         if (path === 'docs/chua-faq.md') html = questions(html);

@@ -1,0 +1,26 @@
+#phase-twins {
+  background:#edf5f2; border:1px solid #bdd3cc; border-radius:12px;
+  padding:clamp(.8rem,3vw,1.6rem); margin:1.75rem 0;
+  font:450 1rem/1.45 var(--sans); font-variant-numeric:tabular-nums;
+  scroll-margin-top:1rem;
+}
+#phase-twins #tw-title {margin:0; border:0; padding:0; font:530 clamp(1.7rem,3vw,2.1rem)/1.12 var(--serif); letter-spacing:-.03em}
+#phase-twins p {margin:.75rem 0 0; color:#344f56; font:.96rem/1.48 var(--sans)}
+.tw-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.45rem,2vw,1.1rem); margin:1.1rem 0}
+.tw-panel {background:#112f3a; color:white; padding:.9rem .25rem; border-radius:8px; text-align:center}
+.tw-panel svg {width:100%; display:block; margin:.24rem auto; max-width:295px}
+.tw-panel output {display:block; color:#ffcb90; font-size:.92em; font-weight:550}
+.tw-panel span {display:block; color:#c1dfd7; font-size:.87em; margin-top:.1rem}
+.tw-row {display:flex; align-items:center; gap:.3rem .6rem; flex-wrap:wrap}
+.tw-row label {font-weight:600}
+#tw-time-out,.tw-row span {margin-left:auto; color:#126057; font-weight:550}
+#tw-time {display:block; width:100%; height:34px; margin:.12rem 0 .58rem; accent-color:#16645b; cursor:pointer}
+#tw-depth {min-height:40px; font:inherit; border:1px solid #aebfbd; color:inherit; background:white; padding:.24rem; border-radius:5px}
+#phase-twins [data-controls] {border-bottom:1px solid #bdd3cc; padding-bottom:.9rem}
+#phase-twins :focus-visible {outline:3px solid #bb5700; outline-offset:3px}
+@media (max-width:530px) {
+  .tw-panel {font-size:clamp(.75rem,3.55vw,.98rem)}
+  .tw-panel strong {letter-spacing:-.024em}
+  .tw-row span {font-size:.87rem}
+  #phase-twins {margin-inline:-.35rem}
+}

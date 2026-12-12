@@ -1,3 +1,4 @@
+import { hilbert, sample as twinSample } from '../static/twins.js';
 import { crossing, responses, compatible, cubicResponse, variation, waves, informationCost, recoverPoint, angleReadings } from '../static/hidden-model.js';
 import { compare, loops, schedule, witness, familyTest } from '../static/observation-model.js';
 import { readdir, readFile } from 'node:fs/promises';
@@ -173,9 +174,26 @@ const contents = spectrum + 'docs/README.html';
 const chapters = [...pages.keys()].filter(path => path.startsWith(spectrum) && /\/docs\/\d+-[^/]+\.html$/.test(path));
 const linksTo = (from, to) => from?.links.some(({value}) => new URL(value, from.url).href === site + to);
 if (!linksTo(home, contents) || !linksTo(home, spectrum + 'README.ru.html') ||
-    !linksTo(pages.get(spectrum), contents) || chapters.length < 12 ||
+    !linksTo(pages.get(spectrum), contents) || chapters.length < 19 ||
     chapters.some(path => !linksTo(pages.get(contents), path) || !linksTo(pages.get(path), contents))) {
   problems.add('Incomplete Chua frequency spectrum article navigation');
+}
+const twinPage = spectrum+'docs/15-twins.html';
+if (!linksTo(home,twinPage+'#phase-twins') ||
+    !['phase-twins','tw-time','tw-depth','tw-area-b','tw-dot-a','tw-dot-b'].every(id=>pages.get(twinPage)?.ids.has(id)) ||
+    !files.has('twins.js') || !files.has('assets/twins.css')) {
+  problems.add('Missing phase comparison or homepage shortcut');
+}
+for (const depth of [2,3,4,5,6]) {
+  const cells = hilbert(depth);
+  const positions = new Set(cells.map(([x,y])=>Math.floor(x*2**depth)+','+Math.floor(y*2**depth)));
+  if (positions.size !== 4**depth || cells.length !== positions.size ||
+      twinSample(cells,0).join()!=='0,0' || twinSample(cells,1).join()!=='1,0' ||
+      cells.some(([x,y],i) => {
+        const [u,v] = twinSample(cells,(i+0.5)/cells.length);
+        return x!==u || y!==v || x<0 || x>1 || y<0 || y>1 ||
+          (i && Math.abs(x-cells[i-1][0])+Math.abs(y-cells[i-1][1])!==2**(-depth));
+      })) problems.add('Hilbert cell traversal failed at depth '+depth);
 }
 const spectrumPage = spectrum+'docs/09-spectrum.html';
 if (!linksTo(home, spectrumPage+'#levels') ||
