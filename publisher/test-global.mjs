@@ -152,3 +152,15 @@ test('period and peak inversion keep the two parity branches distinct',()=>{
   assert.deepEqual(finiteWidth(151).width,['4.8997681e-68','4.9026598e-68'])
   assert.match(finiteWidth(1e9).width[1],/e-433518910$/)
 })
+
+import { probe,scanBounds } from '../static/chua-global-width.js'
+test('scan query distinguishes a 99-place setting and both uncertain endpoints',()=>{
+  const base='14.'+'1'.repeat(98)
+  const bounds=[['inside',scanBounds({beta_lower:'['+base+'3 +/- 1e-101]',beta_upper:'['+base+'5 +/- 1e-101]'})]]
+  assert.equal(Number(base+'4'),Number(base+'2'))
+  assert.deepEqual(probe(bounds,base+'4'),{hits:['inside'],uncertain:[]})
+  assert.deepEqual(probe(bounds,base+'2'),{hits:[],uncertain:[]})
+  for(const end of ['3','5']) assert.deepEqual(probe(bounds,base+end),{hits:[],uncertain:['inside']})
+  assert.deepEqual(probe(bounds,base.replace('.',',')+'4').hits,['inside'])
+  for(const s of ['NaN','0','14.70001','1e12345','14.2.3','']) assert.throws(()=>probe(bounds,s))
+})

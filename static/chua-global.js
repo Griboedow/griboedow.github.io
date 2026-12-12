@@ -255,10 +255,10 @@ function start(host,data) {
   const $ = sel => host.querySelector(sel)
   const first = $('[name=a]'), second = $('[name=b]'), mirror = $('[name=mirror]')
   const proof = $('.g-proof'), status = $('.g-output'), link = $('.g-link')
-  $('.g-count').textContent = ids.length+' records'
+  $('.g-count').textContent = ids.length+' records including three CR extensions'
   const options = $('datalist')
   for (const id of ids) options.append(new Option(id,id))
-  const examples = [['K25','K29'],['A01','A04'],['A01','S08_CRLLLLLLLL'],['S08_CRLLLLLLL','S08_CRLLLLRRL'],['E09','E12'],['E06','K4'],['P75','K75']]
+  const examples = [['K25','K29'],['A01','A04'],['A01','S08_CRLLLLLLLL'],['S08_CRLLLLLLL','S08_CRLLLLRRL'],['E09','E12'],['E06','K4'],['P75','K75'],['S08_CR','K38']]
   const alias = aliases.find(r => r.card==='A04') || aliases[0]
   if (alias) examples.push([alias.card,alias.word])
   for (const [a,b] of examples) {

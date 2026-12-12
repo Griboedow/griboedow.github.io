@@ -31,4 +31,9 @@
 #global-width select {padding:.6rem;max-width:100%;font:inherit;background:white;color:#153e44;border:1px solid #759e98;border-radius:.4rem}
 #global-width .w-limits{font-variant-numeric:tabular-nums;background:#edf5f2;padding:.8rem;margin:.75rem 0;border-radius:.4rem}
 #global-width .w-limits span{display:block;font: .9rem/1.6 monospace}
-#global-width .w-limits span+strong{display:block;margin-top:.5rem}
+#global-width .w-limits strong{display:block;margin-top:.5rem}
+
+#global-width [name=beta]{display:block;resize:vertical;min-height:4rem;width:100%;margin-top:.4rem;line-height:1.5;overflow-wrap:anywhere;word-break:break-all;padding:.7rem;font:1rem/1.5 monospace;box-sizing:border-box;border:1px solid #759e98;border-radius:.38rem}
+#global-width .w-matches{padding:.9rem 1rem;border-left:.3rem solid #1d756d;margin:1rem 0;background:#edf5f2}
+#global-width .w-limits div+div,#global-width .w-matches div,#global-width .w-limits span+div{margin-top:.55rem}
+#global-width :is(#windows,#scan){scroll-margin-top:1.2rem}

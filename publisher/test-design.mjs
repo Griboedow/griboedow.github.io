@@ -38,3 +38,11 @@ test('certified window filter does not include numerical estimates',()=>{
   assert.deepEqual(search([x,b],{window:'on'}),[x])
   assert.deepEqual(search([x,b],{window:'on',peaks:'100'}),[])
 })
+
+test('distinguish precision of beta and availability over the control box',()=>{
+  const x={...a,binary64_inside:false,full_box:true,width_floor:'1.01e-88'}
+  const y={...b,binary64_inside:true,full_box:false,width_floor:'1.01000000000000000000001e-88'}
+  assert.deepEqual(search([x,y],{box:'on'}),[x])
+  assert.deepEqual(search([x,y],{binary:'on'}),[y])
+  assert.deepEqual(search([x,y],{order:'width_floor'}),[y,x])
+})

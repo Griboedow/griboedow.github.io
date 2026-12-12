@@ -141,23 +141,108 @@ function showPrediction(host,params) {
   update(false)
 }
 
+// Compare finite decimals as integers on a common scale. This preserves
+// the two edges of even the 99-place K137 window.
+function scaled(s) {
+  const match=/^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d{1,3}))?$/.exec(s)
+  if(!match||s.length>420) throw Error('Enter a decimal β between 14 and 14.7.')
+  const [,whole,part='',e='0']=match
+  const digits=420+Number(e)-part.length
+  if(digits<0||digits>840) throw Error('Use at most 420 places.')
+  return BigInt(whole+part)*10n**BigInt(digits)
+}
+
+export function scanBounds(row) {
+  function pair(text) {
+    const [center,rad]=text.slice(1,-1).split(' +/- ').map(scaled)
+    return [center-rad,center+rad]
+  }
+  return [...pair(row.beta_lower),...pair(row.beta_upper)]
+}
+
+export function probe(bounds,beta) {
+  const q=scaled(beta.trim().replace(',','.'))
+  if(q<scaled('14') || q>scaled('14.7')) throw Error('Choose β in the range from 14 to 14.7.')
+  const hits=[],uncertain=[]
+  for(const [id,[l,L,h,H]] of bounds) {
+    if(q>L && q<h) hits.push(id)
+    else if(q>l && q<H) uncertain.push(id)
+  }
+  return {hits,uncertain}
+}
+
 function windowList(host,params) {
   const ranges=JSON.parse(document.getElementById('classical-windows').textContent)
   const field=host.querySelector('[name=layer]')
   const box=host.querySelector('.w-limits')
   const ids=Object.keys(ranges).sort(new Intl.Collator('en',{numeric:true}).compare)
+  const bounds=ids.filter(k=>ranges[k].window_chart===k).map(k=>[k,scanBounds(ranges[k])])
+  const input=host.querySelector('[name=beta]')
+  const out=host.querySelector('.w-matches')
+  function add(parent,tag,label) {
+    const el=document.createElement(tag)
+    el.textContent=label
+    parent.append(el)
+    return el
+  }
+  function search(write) {
+    input.style.height="auto"
+    input.style.height=(input.scrollHeight+3)+"px"
+    out.replaceChildren()
+    const share=host.querySelector('.w-probe-share')
+    share.hidden=true
+    let result
+    try { result=probe(bounds,input.value) } catch(err) {out.textContent=err.message;return}
+    const {hits,uncertain}=result
+    const cycles=hits.reduce((s,k)=>s+(ranges[k].symmetric?1:2),0)
+    add(out,'strong',cycles ? cycles+' certified '+(cycles===1?'cycle':'cycles')+' in '+hits.length+' represented '+(hits.length===1?'window':'windows') : 'No confirmed match among these 517 windows.')
+    for(const id of hits) {
+      const row=ranges[id]
+      const el=add(out,'div','')
+      add(el,'a',id).href='?layer='+id+'&beta='+encodeURIComponent(input.value.trim())+'#windows'
+      add(el,'span',' · '+row.peaks+' peaks · '+row.returns+' upward '+(row.returns===1?'return':'returns')+' · '+(row.symmetric?'symmetric':'inverted pair'))
+    }
+    if(hits.length===2) {
+      add(out,'a','Compare the two layers').href='../chua-global/README.html?a='+hits[0]+'&b='+hits[1]+'#global'
+    }
+    if(hits.includes('K38')&&hits.includes('S08_CR'))
+      add(add(out,'div',''),'a','Proof of four cycles and a shared tolerance').href='../chua-quartet/README.html'
+    if(uncertain.length) add(out,'div','Too close to a certified boundary to decide for '+uncertain.join(', ')+'.')
+    const query=new URL(location.href)
+    query.searchParams.set('beta',input.value.trim())
+    query.hash='scan'
+    share.href=query.href
+    share.hidden=false
+    if(write) history.replaceState(null,'',query)
+  }
+  input.oninput=()=>search(true)
+  for(const btn of host.querySelectorAll('button[data-probe]')) btn.onclick=()=>{
+    input.value=ranges[btn.dataset.probe].short_beta
+    search(true)
+  }
+  input.value=params.get('beta')??ranges.K38.short_beta
   for(const name of ids) field.append(new Option(name,name))
   field.value=Object.hasOwn(ranges,params.get('layer'))?params.get('layer'):'E12'
   function show(change) {
     const id=field.value
     const row=ranges[id]
     box.replaceChildren()
-    for(const [name,value] of [['Lower β',row.beta_lower],['Upper β',row.beta_upper],['Width',row.width]]) {
-      const title=document.createElement('strong')
-      title.textContent=name
-      const text=document.createElement('span')
-      text.textContent=value.replace('+/-','±')
-      box.append(title,text)
+    const alias=row.window_chart===id?'':' · same window as '+row.window_chart
+    add(box,'div',row.peaks+' peaks · '+row.returns+' upward '+(row.returns===1?'return':'returns')+alias)
+    for(const [name,value] of [['Lower β',row.beta_lower],['Upper β',row.beta_upper],['Width',row.window],['Shortest decimal β · '+row.min_places+' places',row.short_beta],['Near the middle · tolerates ±'+row.center_radius,row.center_beta]]) {
+      add(box,'strong',name)
+      add(box,'span',value.replace('+/-','±'))
+    }
+    add(box,'div','Lower and upper neutral multipliers over the limiting period are '+row.neutral.map(x=>x===1?'+1':'−1').join(', ')+'.')
+    if(!row.binary64_inside) add(box,'div','No binary64 setting is inside. Keep β in decimal arithmetic.')
+    add(box,'div',row.full_box?'Exactly one window and the same counts for every allowed triple of controls.':'The proof here follows one branch on this scan.')
+    const proof=host.querySelector('.w-window-proof')
+    proof.textContent=row.full_box?'Proof and other controls':'Proof for this window'
+    proof.href='../chua-'+(row.window_proof==='join'?'join/WIDTHS':row.window_proof+'/README')+'.html'
+    host.querySelector('.w-use').onclick=()=>{
+      input.value=row.short_beta
+      search(true)
+      input.scrollIntoView({block:'center'})
     }
     const query=new URL(location.href)
     query.searchParams.set('layer',id)
@@ -167,6 +252,11 @@ function windowList(host,params) {
   }
   field.onchange=()=>show(true)
   show(false)
+  search(false)
+  if(['#windows','#scan'].includes(location.hash)) {
+    const target=host.querySelector(location.hash)
+    requestAnimationFrame(()=>target.scrollIntoView())
+  }
 }
 
 function setup(host,records) {
@@ -188,10 +278,20 @@ function setup(host,records) {
   </div>
   <div class="w-card">
     <strong id="windows">Look up a layer’s β window</strong>
-    <p>These layers each have one window along β for every allowed setting of the other three controls. The endpoints here are for α = 9, m₀ = −8/7 and m₁ = −5/7. Each bracket bounds one number.</p>
-    <label>Layer <select name="layer"></select></label>
+    <p>All 538 records and three additional branches have certified endpoints at α = 9, m₀ = −8/7, m₁ = −5/7 and γ = 0. Each bracket encloses one number. Keep the other controls exact.</p>
+    <label>Record <select name="layer"></select></label>
     <div class="w-limits" aria-live="polite"></div>
-    <a class="w-window-share">Link to this interval</a> · <a href="../chua-join/WIDTHS.html">Change the controls</a>
+    <button class="w-use">Test the shortest decimal</button>
+    <p><a class="w-window-share">Link to this interval</a> · <a class="w-window-proof">Proof</a></p>
+  </div>
+  <div class="w-card">
+    <strong id="scan">Which cycles attract at this β?</strong>
+    <p>Test 514 distinct windows from the atlas and three additional windows on the classical scan. The settings below give four, three and two known cycles respectively.</p>
+    <div class="w-choices"><button data-probe="K38">K38 inside S08_CR</button><button data-probe="K21">K21 inside S08</button><button data-probe="K61">K61 inside S11 (K5)</button></div>
+    <label>Exact β <textarea rows="2" name="beta" maxlength="420" inputmode="decimal" spellcheck="false"></textarea></label>
+    <div class="w-matches" role="status"></div>
+    <small>Additional cycles may exist outside the sample. This checks local attraction. The initial state determines which orbit you observe.</small>
+    <p><a class="w-probe-share">Share this setting</a> · <a href="../chua-global/SCAN.html">Read the scan proof</a></p>
   </div>
   <div class="w-card">
     <strong>How much of the β scan is stable?</strong>

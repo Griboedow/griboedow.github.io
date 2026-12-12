@@ -151,9 +151,13 @@ try {
   await publishSpectrum(slug('Griboedow/chua-cantor-spectrum'));
   const chuaStudies = slug('Griboedow/chua-gpu-atlas').entries;
   const descriptions = {
-    'global/README':'Compare any two of 538 attracting Chua cycles. See which orbits share a layer, what separates them, and how to check the proof.',
+    'global/README':'Compare any two of 541 Chua orbit records. See which orbits share a layer, what separates them, and how to check the proof.',
+    'quartet/README':'Four stable periodic orbits coexist in Chua’s circuit. Two have five voltage peaks and two have 38. Test the exact setting and its tolerance.',
+    'global/SCAN':'Find exact decimal settings, tolerance bounds, coexisting orbits and shared endpoints in 517 certified Chua stability windows.',
+    'classical/README':'Follow stability boundaries of attracting Chua orbits as the three other controls change. Reproduce the interval proofs.',
+    'doubled/README':'Learn how to tell symmetry breaking from period doubling at a common endpoint of two stability windows.',
     'global/ITINERARY':'Read the diode switching sequence from a voltage trace. Test cyclic words and exclude grazing on entire layers of Chua’s circuit.',
-    'global-width/README':'Calculate a Chua stability window from a peak count or period. Look up certified beta intervals for 129 layers and explore coexistence on one scan.',
+    'global-width/README':'Calculate a Chua stability window from a peak count or period. Find coexisting cycles at an exact beta across 517 verified windows.',
     'finite-width/README':'Predict the width of periodic windows in Chua’s circuit with less than 0.03% relative error for one family from signed period 54 onward.',
     'symmetric/README':'Explore 186 distinct layers represented by 201 symmetric Chua cycles. Interval continuation separates orbits with the same knot and voltage word.',
     'partner/README':'A crossing test for an orbit and its opposite distinguishes asymmetric Chua layers from a single period of the voltage signal.',

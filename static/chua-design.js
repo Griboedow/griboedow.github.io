@@ -31,7 +31,7 @@ export function search(rows,p) {
   const metric=p.order || 'radius'
   const out=[]
   for (let r of rows) {
-    if ((p.window && !r.window) || (p.peaks && Number(p.peaks)!==r.peaks) || (p.returns && Number(p.returns)!==r.returns) ||
+    if ((p.box && !r.full_box) || (p.binary && !r.binary64_inside) || (p.window && !r.window) || (p.peaks && Number(p.peaks)!==r.peaks) || (p.returns && Number(p.returns)!==r.returns) ||
         (p.sym && p.sym!==String(r.symmetric)) || (p.proof && r.topology!=='certified') ||
         (p.source==='pair' ? r.id!=='P75' && r.id!=='K75' : (p.source && p.source!==r.source)) || (tol && compare(r[p.mode || 'radius'],tol)<0)) continue
     if (p.knot && r.knot!==p.knot) {
@@ -59,8 +59,9 @@ function start(host,rows) {
         <label>Data source<select name="source"><option value="">All records</option><option value="pair">P75 vs K75</option><option value="card">Illustrated</option><option value="word">Word predictions</option><option value="peak">Peak search</option></select></label>
         <label>Allow errors in<select name="mode"><option value="radius">α, β, m₀ and m₁</option><option value="beta_radius">β alone</option></select></label>
         <label>Required ± error<input name="tol" type="text" maxlength="64" placeholder="e.g. 1e-8" spellcheck="false"></label>
-        <label>Rank by<select name="order"><option value="radius">Joint tolerance</option><option value="beta_radius">β tolerance</option><option value="estimate">Estimated width</option></select></label>
-        <label class="d-check"><input type="checkbox" name="window"> Require a certified β window</label>
+        <label>Rank by<select name="order"><option value="radius">Joint tolerance</option><option value="beta_radius">β tolerance</option><option value="width_floor">Verified width</option></select></label>
+        <label class="d-check"><input type="checkbox" name="box"> One β window for every control triple</label>
+        <label class="d-check"><input type="checkbox" name="binary"> At least one binary64 β fits</label>
         <label class="d-check"><input type="checkbox" name="proof"> Require a certified knot diagram with a name</label>
       </form>
       <div class="d-fine">Absolute errors, γ fixed at 0. Tolerances are certified lower bounds. Records from different studies can describe the same cycle.</div>
@@ -78,7 +79,7 @@ function start(host,rows) {
   const knots=new Set(rows.flatMap(r=>[r.knot,invert(r).knot]).filter(Boolean))
   for (const knot of [...knots].sort()) field('knot').add(new Option(knot,knot))
   const examples={
-    75:{peaks:'75',order:'estimate',source:'pair'}, 55:{peaks:'55',returns:'11',proof:'on'},
+    75:{peaks:'75',order:'width_floor',source:'pair'}, 55:{peaks:'55',returns:'11',proof:'on'},
     25:{peaks:'25',knot:'T(2,5)',tol:'1e-8',proof:'on'},0:{}
   }
   const url = new URL(location.href)
@@ -118,18 +119,21 @@ function start(host,rows) {
     node(detail,'summary','Full β, initial state and evidence')
     node(detail,'div','α = 9    m₀ = −8/7    m₁ = −5/7    γ = 0')
     for (const [label,value] of [['β',r.beta],['x',r.x],['y',r.y],['z',r.z]]) node(detail,'code',label+' = '+value)
-    if (r.window) node(detail,'div','¹ Full β width '+r.window)
+    node(detail,'div','¹ Full β width '+r.window)
+    node(detail,'div','A near-center setting permits ±'+r.center_radius+' drift in β with the other settings exact.')
+    node(detail,'code','β = '+r.center_beta)
+    node(detail,'div','Shortest decimal in this interval ('+r.min_places+' places)')
+    node(detail,'code','β = '+r.short_beta)
     node(detail,'div','Use the exact decimal β. The state is a numerical seed at an outward switch. Reconstruct the orbit before testing a narrow window.','d-fine')
     const links=node(item,'div','','d-links')
     const link=(text,url)=>{node(links,'a',text).href=url}
     if (r.source==='card' && !r.inverted) link('Explore '+r.id,'../../?orbit='+r.id+'&shift=0#explore')
     if (r.topology==='nontrivial') link('Knot proof','../../research/chua_layer_atlas/FOX75.html')
+    if (r.source==='peak' && r.topology==='certified') link('Knot proof','../chua-extended-knots/README.html')
     if (r.radius) link('Tolerance proof','../chua-robust/README.html')
     if (r.id==='P75' || r.id==='K75') link('What happens next?','../chua-contrast/README.html#what-is-born-at-the-lower-endpoint')
     link('Compare layers','../chua-global/README.html?a='+r.id+'&b='+r.id+'#global')
-    if (r.window_chart) link('Window endpoints','../chua-global-width/README.html?layer='+r.window_chart+'#windows')
-    else if (r.window) link('Window proof','../chua-'+(r.peaks===75?'contrast':'width')+'/README.html')
-    else link('Width estimate','../chua-width/README.html')
+    link('Window endpoints','../chua-global-width/README.html?layer='+r.id+'#windows')
     if (!r.radius) link('Source','../chua-'+(r.source==='word'?'word-prediction':'peak-search')+'/README.html')
     const save=node(links,'button','Save JSON')
     save.onclick=()=>{
@@ -189,6 +193,8 @@ function start(host,rows) {
   }
   form.onsubmit=e=>e.preventDefault()
   for (const b of host.querySelectorAll('[data-demo]')) b.onclick=()=>preset(examples[b.dataset.demo])
-  preset([...url.searchParams.keys()].some(k=>field(k))?Object.fromEntries(url.searchParams):examples[75],false)
+  const query=Object.fromEntries(url.searchParams)
+  if (query.order==='estimate') query.order='width_floor'
+  preset(Object.keys(query).some(k=>k==='window'||field(k))?query:examples[75],false)
 }
 if (typeof document!=='undefined') start(document.getElementById('design'),JSON.parse(document.getElementById('design-data').textContent))

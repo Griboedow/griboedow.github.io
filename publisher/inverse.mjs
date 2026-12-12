@@ -1,5 +1,5 @@
 import { compare } from '../static/chua-global.js';
-import { slices } from '../static/chua-global-width.js';
+import { slices, probe, scanBounds } from '../static/chua-global-width.js';
 import { readSource } from './featured.mjs';
 import { prefetchSourceFiles } from './sources.mjs';
 
@@ -28,24 +28,42 @@ export async function embedInverse(html, path, project, cache) {
   const name = /^results\/chua-(design|genealogy|signal|global|global-width)\/README\.md$/.exec(path)?.[1];
   if (!name) return html;
   let markup = '<div id="' + name + '"></div>';
+  if(name==='global-width') markup=`<div id="global-width">
+    <p id="windows">The <a href="../chua-global/SCAN.html">scan proof</a> covers 517 windows with certified widths and settings.</p>
+    <p id="scan">For example, β = 14.31101908580433116096602669590494 gives <a href="../chua-quartet/README.html">four coexisting cycles</a> on the classical scan.</p>
+  </div>`;
   if (tools[name]) {
     const file = path.replace('README.md',tools[name]);
-    const ranges=['results/chua-join/classical.json','results/chua-symmetric/classical.json'];
+    const ranges=['results/chua-design/index.json','results/chua-global/scan.json'];
     const settings = 'results/chua-finite-width/settings.json';
     const audit = 'results/chua-global/comparison.json';
-    await prefetchSourceFiles(cache,project,name==='global' ? [file,audit,...ranges] : name==='global-width' ? [file,settings,...ranges] : [file]);
+    const extension='results/chua-global/extended.json';
+    await prefetchSourceFiles(cache,project,name==='global' ? [file,audit,extension,...ranges] : name==='global-width' ? [file,settings,...ranges] : [file]);
     let data = JSON.parse((await readSource(cache,project,file)).toString('utf8'));
     if (name==='global' || name==='global-width') {
       const intervals={}
-      for(const path of ranges) {
-        const list=JSON.parse((await readSource(cache,project,path)).toString('utf8'));
-        for(const row of list) {
-          if(Object.hasOwn(intervals,row.id)||![row.beta_lower,row.beta_upper,row.width].every(v=>typeof v==='string' && v.startsWith('[')))
-            throw Error('Bad classical interval '+row.id);
-          intervals[row.id]=row
-        }
+      const list=JSON.parse((await readSource(cache,project,ranges[0])).toString('utf8'));
+      const audit=JSON.parse((await readSource(cache,project,ranges[1])).toString('utf8'))
+      if(list.length!==538 || audit.supplement.length!==3 || audit.windows!==514) throw Error('Incomplete scan')
+      list.push(...audit.supplement)
+      const bounds=list.filter(r=>r.id===r.window_chart).map(r=>[r.id,scanBounds(r)])
+      if(bounds.length!==517) throw Error('Expected 517 distinct classical windows')
+      for(const [a,b] of audit.combined.strict_containment) {
+        const {hits,uncertain}=probe(bounds,list.find(r=>r.id===a).short_beta)
+        if(uncertain.length||hits.length!==2||!hits.includes(a)||!hits.includes(b))
+          throw Error('Invalid coexistence example '+a)
       }
-      if(Object.keys(intervals).length!==129) throw Error('Expected 129 full layer windows');
+      for(const row of list) {
+        const {id,beta_lower,beta_upper,window,short_beta,center_beta,center_radius,min_places,neutral,
+          binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric}=row
+        if(Object.hasOwn(intervals,id)||![beta_lower,beta_upper,window].every(v=>typeof v==='string' && v.startsWith('[')))
+          throw Error('Bad classical interval '+id);
+        for(const value of [short_beta,center_beta,row.beta,row.rounded_beta]) {
+          if(!probe(bounds,value).hits.includes(window_chart)) throw Error('Unverified interior setting '+id)
+        }
+        intervals[id]={id,beta_lower,beta_upper,window,short_beta,center_beta,center_radius,min_places,
+          neutral,binary64_inside,full_box,window_chart,window_proof,peaks,returns,symmetric}
+      }
       if(name==='global') data.windowIDs=Object.keys(intervals);
       else markup += '<script type="application/json" id="classical-windows">'+JSON.stringify(intervals).replaceAll('<','\\u003c')+'</script>';
     }
@@ -55,6 +73,10 @@ export async function embedInverse(html, path, project, cache) {
       if (items.length!==538 || data.aliases.length!==19 || data.paths.length!==5 ||
           items.some(r=>r.J<3 || r.outward!==r.word || r.J!==r.outward.length || !Number.isInteger(r.J)))
         throw new Error('Invalid Chua layer comparison data');
+      const ext=JSON.parse((await readSource(cache,project,extension)).toString('utf8'));
+      Object.assign(data.words,ext.words)
+      if(Object.keys(data.words).length!==541) throw Error('Missing CR pairs')
+      verifyPairs(data,ext);
     }
     if (name==='global-width') {
       const intervals=JSON.parse((await readSource(cache,project,settings)).toString('utf8'));
@@ -83,14 +105,18 @@ export async function embedInverse(html, path, project, cache) {
 
 // Cite the very same revision that supplied the page, including its data.
 const distributions = {
-  global:['Global components of attracting cycles in Chua’s circuit','index.json','aliases.json','comparison.json','tile.json','mass.json'],
+  global:['Global components of attracting cycles in Chua’s circuit','index.json','aliases.json','comparison.json','extended.json','scan.json','tile.json','mass.json'],
+  quartet:['Verified four-cycle coexistence in Chua’s circuit','coexistence.json'],
+  classical:['Chua stability boundaries and oscillation counts','windows.json','counts.json','full.json','global-counts.json'],
+  doubled:['Period doubling and symmetry restoration in Chua’s circuit','classical.json','adjacency.json','intermediate.json','intermediate-links.json','partners.json','unknots.json','cables.json'],
+  'last-cards':['Classical stability intervals of E02 and E09','classical.json'],
   'finite-width':['Certified beta settings for the single-excursion family','settings.json'],
   'symmetric':['Isolating charts for symmetric Chua orbits','barriers.json'],
   'global-width':['Stability window widths and overlaps for the E09 family','arcs.json','onsets.json','connections.json'],
   partner:['Marked crossings of Chua cycles and their inversion partners','partner.json'],
   self:['Lifted knot diagram invariants for symmetric Chua cycles','ratios.json'],
   join:['Connections and isolating boundaries for attracting Chua orbits','paths.json','onsets.json','barriers.json','widths.json','classical.json'],
-  'extended-knots':['Jones polynomials of certified Chua orbits','jones.json'],
+  'extended-knots':['Jones polynomials of certified Chua orbits','jones.json','peaks.json'],
   stopping:['Global exclusions and bounds on Chua circuit oscillations','cover.csv','visits.csv'],
   separation:['Crossings, linking words and Jones polynomials for 538 Chua records','words.json'],
   rotation:['Interval checks of the period bound in Chua’s circuit','cover.csv'],
