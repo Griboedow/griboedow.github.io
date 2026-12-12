@@ -1,4 +1,5 @@
 import { auditIndex } from './portrait-evidence.mjs';
+import { embedInverse, dataDescription } from './inverse.mjs';
 import { simulator, questions } from './simulator.mjs';
 import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -53,7 +54,7 @@ function projectNav(project, view, catalogIds = '') {
   const origin = view === 'overview' ? '<span aria-current="page">Project overview</span>' : `<a href="${overview}">${name}</a>`;
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
-    `<a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
+    `<a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
     : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}#explore">Explore</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
@@ -132,7 +133,7 @@ try {
       const {path,title,url} = entry;
       let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
       if (localFigures && !entry.html) {
-        html = localFigures(html);
+        html = await embedInverse(localFigures(html), path, p, cache);
         if (path === 'docs/chua-faq.md') html = questions(html);
         if (path === 'docs/chua-simulator.md') html = simulator(html);
         if (path === 'docs/chua-layer-cards.md') html = linkCards(html, projectUrl(p.repo));
@@ -152,7 +153,7 @@ try {
       const description = summary(html,title + ' — ' + p.title);
       if (overview) p.cardDescription = sentences.segment(description).containing(0).segment.trim();
       if (overview && p.repo === 'chua-gpu-atlas') p.cardDescription = description;
-      await page(url,layout({repo:p.repo,title,description,url,type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));
+      await page(url,layout({repo:p.repo,title,description,url,dataset:dataDescription(p,path,description),type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));
       if (overview) await writeFile(join(output,'research',p.repo,'README.html'),legacyReadme(p));
     }
   }

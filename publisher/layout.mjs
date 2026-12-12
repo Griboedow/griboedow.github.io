@@ -21,7 +21,7 @@ export function documentUrl(repo, path) {
   return projectUrl(repo) + path.split('/').map(encodeURIComponent).join('/').replace(/\.(md|markdown)$/i, '.html');
 }
 
-export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, projectOverview = false }) {
+export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, dataset, projectOverview = false }) {
   const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
     : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
     : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';
@@ -29,9 +29,10 @@ export function layout({ title, description, url, body, math = false, type = 'we
   const chaos = repo === 'chaos-attractor-lab';
   if (chaos && projectOverview && !image) image = '/assets/chaos-two-ring-orbit.webp';
   const chua = repo === 'chua-gpu-atlas';
+  const inverse = chua && /\/results\/chua-(design|signal|genealogy)\/README\.html$/.exec(url)?.[1];
   const simulator = chua && url.endsWith('/chua-simulator.html');
   const faq = chua && url.endsWith('/chua-faq.html');
-  if (chua && !image && (projectOverview || simulator || faq || url.includes('chua-layer-forecast'))) {
+  if (chua && !image && (projectOverview || simulator || inverse || faq || url.includes('chua-layer-forecast'))) {
     image = '/assets/chua-periodic-orbit-layers.webp';
   }
   const metadata = (chua || chaos) && index ? {
@@ -41,6 +42,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
     author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
     isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
     about:{ '@type':'Thing', name:chua ? 'Chua’s circuit' : 'Attractors in dynamical systems' },
+    ...(dataset && { mainEntity:{...dataset,url:site+url} }),
     ...(simulator && { mainEntity: {
       '@type':'WebApplication', name:'Chua’s circuit simulator',
       url:site + url, applicationCategory:'EducationalApplication', operatingSystem:'Any',
@@ -59,6 +61,7 @@ ${index ? '<link rel="canonical" href="' + site + escape(url) + '">' : '<meta na
 ${image ? '<meta property="og:image" content="' + site + escape(image) + '">' : ''}
 ${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).replaceAll('<','\\u003c') + '</script>' : ''}
 <link rel="stylesheet" href="/assets/site.css">
+${inverse ? '<link rel="stylesheet" href="/assets/' + inverse + '.css"><script type="module" src="/chua-' + inverse + '.js"></script>' : ''}
 ${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type="module" src="/chua-simulator.js"></script>' : ''}
 ${chaos && (projectOverview || url.endsWith('/docs/attraction-audit.html')) ? '<link rel="stylesheet" href="/assets/portrait-filter.css">' : ''}
 ${chaos && url.endsWith('/docs/attraction-audit.html') ? '<script type="module" src="/audit.js"></script>' : ''}
@@ -84,7 +87,7 @@ export function home(projects, illustrations) {
     const thumb = art ? `<img class="project-thumb" src="${escape(art.image)}" width="${art.width}" height="${art.height}" alt="${escape(art.alt)}" style="background-color:${escape(art.background)}">` : '';
     const label = art?.overviewSection?.label || art?.viewerLink;
     const destination = art?.overviewSection ? overview + '#' + art.overviewSection.fragment : art?.url;
-    const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a>` : '';
+    const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a><a class="project-shortcut" href="${overview}results/chua-design/README.html#design">Design an orbit</a>` : '';
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
     return `<li>${thumb}<div class="project-body"><h3>${escape(project.title)}</h3><p class="project-description">${escape(project.cardDescription)}</p>

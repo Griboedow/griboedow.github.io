@@ -1,0 +1,19 @@
+div#signal{padding:clamp(.85rem,2.4vw,1.35rem);margin-block:1.35rem;background:#edf5f2;border:1px solid #c8dbda;border-radius:.7rem;font:400 1rem/1.45 var(--sans);color:var(--ink);scroll-margin-top:1rem}
+div#signal strong{font:550 clamp(1.45rem,3vw,1.9rem)/1.15 var(--serif)}
+div#signal p{margin:.4rem 0 .75rem;font:inherit;overflow-wrap:anywhere}
+div#signal small,div#signal .signal-actual{display:block;color:#405a61;font-size:.86rem}
+div#signal .signal-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem}
+div#signal :is(input,button){min-width:0;max-width:100%;font:inherit;font-size:.92rem;color:inherit}
+div#signal .signal-upload{display:flex;align-items:center;gap:.45rem;min-width:0;flex:1 1 18rem}
+div#signal label{flex:none}
+div#signal button,div#signal input::file-selector-button{border:1px solid #91adae;background:#fff;padding:.55rem .7rem;border-radius:.35rem;cursor:pointer;font:inherit;font-weight:550;color:inherit}
+div#signal button:hover,div#signal input::file-selector-button:hover{background:#d6e9e2;border-color:#20746c}
+div#signal button[aria-pressed=true]{background:#125d58;color:#fff;border-color:#125d58}
+div#signal #signal-status{font-size:.92rem;font-weight:600;margin:.9rem 0 .5rem}
+div#signal .signal-plot{background:#0f2c39;color:#dfedea;padding:.7rem 1rem;font-size:.85rem;border-radius:.32rem}
+div#signal svg{display:block;width:100%;height:clamp(85px,14vw,116px);margin-top:.35rem}
+div#signal .signal-alert{background:#fff1ce;color:#753500;padding:.55rem .8rem;border-left:3px solid #bf641d}
+div#signal dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.3rem),1fr));gap:.7rem;margin:1rem 0}
+div#signal dt{font:600 1.18rem/1.2 var(--serif)}
+div#signal dd{margin:0;font:550 1rem/1.4 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+div#signal .signal-actual{font-weight:400}

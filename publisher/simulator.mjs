@@ -38,7 +38,7 @@ ${field('x','x₀','0.7','Initial first voltage')}${field('y','y₀','0','Initia
 <details id="replay" hidden><summary>Check this orbit and identify its knot in Python</summary>
 <p>Run from the repository root in an activated Python 3.12 environment. The trial crossing comes from the trace. If the check succeeds, compare the period and section counts with the plot. A failed check is inconclusive.</p>
 <pre id="commands"></pre><a href="#check-a-candidate-orbit">How to interpret the check</a></details>
-<div class="actions"><a id="share" href="#simulate">Link to this run</a><button type="button" id="save">Download CSV</button><a href="chua-faq.html#running-a-simulation">Help with the result</a></div>
+<div class="actions"><a id="share" href="#simulate">Link to this run</a><button type="button" id="save">Download CSV</button><a href="../results/chua-signal/README.html#signal">Analyze a CSV</a><a href="chua-faq.html#running-a-simulation">Help with the result</a></div>
 </div></div></div></section>`;
 
 export function simulator(article) {

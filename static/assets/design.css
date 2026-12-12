@@ -1,0 +1,39 @@
+.paper h1{font-size:clamp(2rem,4vw,3.8rem);margin:.5em 0 .25em}
+#design{margin:1.55rem 0;font:400 1rem/1.5 var(--sans);scroll-margin-top:1rem}
+#design .d-search,#design .d-card{border:1px solid #c8dbda;border-radius:.7rem;overflow-wrap:anywhere;padding:clamp(.8rem,2vw,1.35rem)}
+#design .d-search{background:#edf5f2}
+#design .d-examples,#design .d-links,#design .d-id{display:flex;gap:.45rem .7rem;flex-wrap:wrap;align-items:center}
+#design .d-id{justify-content:space-between;margin-bottom:.3rem;color:#26625e}
+#design .d-id strong{font:600 .92rem var(--mono,monospace)}
+#design .d-id span,#design .d-fine{font-size:.875rem;color:#44616a}
+#design form,#design .d-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1.1rem 0}
+#design label,#design small{font-weight:550;font-size:.86rem}
+#design :is(input,select,button){border:1px solid #8daead;border-radius:.4rem;background:white;color:#0f3239;font:inherit;font-size:.95rem;line-height:1.4;padding:.5rem .55rem;box-sizing:border-box}
+#design :is(input:not([type=checkbox]),select){width:100%;margin-top:.25rem;font-weight:400}
+#design :is(select,button,summary){cursor:pointer}
+#design button:hover{background:#d6e9e2}
+#design :focus-visible{outline:3px solid #bd640d;outline-offset:1px}
+#design .d-check{grid-column:1/-1;display:flex;align-items:center;gap:.35rem}
+#design .d-count{margin:1rem 0;font-weight:600}
+#design .d-card{margin:.8rem 0;background:white}
+#design .d-knot{font-size:1.15rem;font-weight:600}
+#design .d-stats{background:#102f3b;border-radius:.4rem;padding:1rem;color:#fbffff}
+#design small{display:block;color:#b1dad9;margin-bottom:.2rem}
+#design .d-stats strong{font-variant-numeric:tabular-nums}
+#design details{margin:.75rem 0}
+#design summary{font-weight:550;color:#175d59}
+#design code{display:block;white-space:normal;overflow-wrap:anywhere;margin:.32rem 0;user-select:all;line-height:1.5}
+#design .d-links{font-size:.9rem}
+#design .d-links button{margin-left:auto}
+@media(max-width:850px){#design form,#design .d-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#design form{gap:.65rem .5rem}#design label{font-size:.79rem}#design .d-search :is(input,select){padding-inline:.25rem}#design :is(input,select){font-size:1rem}#design .d-stats{font-size:.9rem;padding:.7rem}#design .d-links button{margin-left:0}}
+#design .d-contrast{background:#e8f1f3;padding:1rem 1.25rem;border-radius:.6rem;font-size:.95rem;margin-bottom:.8rem}
+#design .d-scale{position:relative;margin:1rem .7rem;padding-top:1.75rem}
+#design .d-scale>span{position:absolute;top:0;font-weight:650;color:#0b4f54}
+#design .d-track{height:.8rem;border-right:1px solid #6b9093;background:repeating-linear-gradient(90deg,#6b9093 0 1px, transparent 1px 16.6666667%),linear-gradient(180deg,transparent 45%,#6b9093 45% 55%,transparent 55%)}
+#design .d-track:before,#design .d-track:after{content:"";position:absolute;left:1.363%;width:.95rem;height:.95rem;border-radius:50%;background:#c75909;transform:translate(-50%,-6%)}
+#design .d-track:after{left:86.072%;background:#126763}
+#design .d-ticks{display:flex;justify-content:space-between;font-size:clamp(.65rem,2vw,.82rem);margin:.3rem 0 0;color:#30595a}
+#design .d-ticks span{width:0;display:flex;justify-content:center}
+#design .d-setting{font-size:1rem;background:#edf5f2;color:#12383c;padding:.45rem .6rem;margin-top:.7rem}
+@media(max-width:350px){#design form{grid-template-columns:1fr}}

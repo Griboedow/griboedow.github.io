@@ -1,0 +1,20 @@
+#genealogy { font: 400 1rem/1.5 var(--sans); margin: 1.4rem 0 2rem; }
+#genealogy h2 { font-family: var(--serif); margin: 1.5rem 0 .65rem; }
+#genealogy p { margin: .4rem 0 .9rem; }
+#genealogy :is(button,input,select,textarea) { font: 500 .94rem var(--sans); color: var(--ink); background: white; border: 1px solid #98b3b4; border-radius: .32rem; padding: .5rem .65rem; min-height: 42px; max-width: 100%; }
+#genealogy :is(button,select,summary) { cursor: pointer; }
+#genealogy :is(button,select):hover { background: #dceded; }
+#genealogy button[aria-pressed=true] { background: var(--ink); color: white; }
+#genealogy label { display: grid; gap: .3rem; font-size: .9rem; }
+#genealogy textarea { resize: vertical; font: .9rem/1.45 monospace; width: 100%; box-sizing: border-box; }
+#genealogy code { display: block; white-space: normal; overflow-wrap: anywhere; letter-spacing: .06em; margin: .3rem 0; }
+#genealogy output { display: block; overflow-wrap: anywhere; }
+#genealogy .gen-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin: .7rem 0; }
+#genealogy .gen-result, #genealogy .gen-seq { border-top: 1px solid var(--line); padding: .9rem 0; }
+#genealogy .gen-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .8rem; }
+#genealogy .gen-card { background: #edf6f5; color: #183b3b; border-radius: .45rem; overflow-wrap: anywhere; padding: .95rem; min-width: 0; }
+#genealogy .gen-card > div { margin-top: .3rem; }
+#genealogy ol { display: flex; gap: .4rem; flex-wrap: wrap; list-style: none; padding: 0; margin: .6rem 0 0; }
+#genealogy li { display: flex; align-items: center; padding: 0; margin: 0; }
+#genealogy li + li::before { content: '·'; margin-right: .4rem; }
+#genealogy li span { font-size: .94rem; padding: .45rem; border: 1px dashed var(--line); border-radius: .3rem; }

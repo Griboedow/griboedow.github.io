@@ -130,7 +130,7 @@ export async function chuaOverview(readme, project, output, cache, figures) {
   </section>`;
   const start = /<p><a href="[^"]*#explore">[^<]*<\/a>[^<]*<a [^\n]*?<\/p>/;
   const gallery = /<h2 id="reading-the-atlas">[\s\S]*?<\/h2>\s*<p>[\s\S]*?<\/p>/;
-  const links = `<nav class="lab-links" aria-label="Read the study"><a class="sim-cta" href="${root}docs/chua-simulator.html">Simulate my circuit</a><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">How it works</a><a href="${root}research/chua_layer_atlas/BRANCH.html">Why a forecast stops</a><a href="#reproducibility">Run the code</a></nav>`;
+  const links = `<nav class="lab-links" aria-label="Read the study"><a class="sim-cta" href="${root}results/chua-design/README.html#design">Find an orbit</a><a href="${root}results/chua-signal/README.html#signal">Analyze voltage</a><a href="${root}results/chua-genealogy/README.html#genealogy">Compare families</a><a href="${root}docs/chua-simulator.html">Simulate my circuit</a><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">How it works</a><a href="${root}research/chua_layer_atlas/BRANCH.html">Why a forecast stops</a><a href="#reproducibility">Run the code</a></nav>`;
   // The cover links to a live version of the same orbit on GitHub.
   const cover = /<p><a href="[^"]*orbit=A04[^"]*"><img [^>]+><\/a><\/p>/;
   const article = readme.replace(cover, '').replace(start, () => links + tour).replace(gallery, intro => intro + figures);
