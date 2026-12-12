@@ -33,7 +33,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
   const spectrum = repo === 'chua-cantor-spectrum';
   const language = url.endsWith('.ru.html') ? 'ru' : 'en';
   if (spectrum && !image) image = projectUrl(repo) + 'figures/spectrum.png';
-  const inverse = chua && /\/results\/chua-(design|signal|genealogy)\/README\.html$/.exec(url)?.[1];
+  const inverse = chua && /\/results\/chua-(design|signal|genealogy|global|global-width)\/README\.html$/.exec(url)?.[1];
   const simulator = chua && url.endsWith('/chua-simulator.html');
   const faq = chua && url.endsWith('/chua-faq.html');
   if (chua && !image && (projectOverview || simulator || inverse || faq || url.includes('chua-layer-forecast'))) {
@@ -92,7 +92,7 @@ export function home(projects, illustrations) {
     const thumb = art ? `<img class="project-thumb" src="${escape(art.image)}" width="${art.width}" height="${art.height}" alt="${escape(art.alt)}" style="background-color:${escape(art.background)}">` : '';
     const label = art?.overviewSection?.label || art?.viewerLink;
     const destination = art?.overviewSection ? overview + '#' + art.overviewSection.fragment : art?.url;
-    const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a><a class="project-shortcut" href="${overview}results/chua-design/README.html#design">Design an orbit</a>` : '';
+    const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a><a class="project-shortcut" href="${overview}results/chua-design/README.html#design">Design an orbit</a><a class="project-shortcut" href="${overview}results/chua-global/README.html#global">Compare layers</a>` : '';
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
     const article = project.articleUrl ? `<a class="project-shortcut" href="${escape(project.articleUrl)}">Full article</a>` : '';
