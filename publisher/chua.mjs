@@ -92,7 +92,7 @@ export async function chuaOverview(readme, project, output, cache, figures) {
     </div>
     <div class="forecast">
       <div class="forecast-head"><strong>Where will the orbit move?</strong><a id="orbit-link" href="#explore">Link to this example</a></div>
-      <p>The plots above show the starting orbit. Move the slider to vary α and both diode slopes together. The calculation predicts the β that keeps the selected return multiplier fixed.</p>
+      <p>The plots above show the starting orbit. The slider changes the capacitance ratio α and the diode slopes m₀ and m₁ together, with γ = 0. It predicts the β that keeps the selected return multiplier fixed.</p>
       <div class="motion">
         <label for="shift">Circuit change <output id="portion" for="shift">100%</output></label>
         <input type="range" min="0" max="100" step="1" value="100" id="shift">
