@@ -1,3 +1,4 @@
+import { compare, loops, schedule, witness, familyTest } from '../static/observation-model.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -184,6 +185,41 @@ if (!linksTo(home, spectrumPage+'#levels') ||
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
 const shapeLab = chaosOverview + 'docs/frontier.html';
+for (const [page,ids] of [['five',['ob-order','ob-prime','ob-classes','ob-more']],['three',['ob-one','ob-two','ob-pic-l','ob-pic-p','ob-reveal']],['twelve',['ob-patterns','ob-ticks','ob-graph']]]) {
+  const view=pages.get(chaosOverview+'docs/frontier-'+page+'.html');
+  if (!['experiment','ob-link','ob-result',...ids].every(id=>view?.ids.has(id)) ||
+      !['observations.js','observation-model.js','assets/observations.css'].every(f=>files.has(f))) {
+    problems.add('Incomplete observation experiment for '+page);
+  }
+}
+for (const p of [3,5,7]) for (let k=2;k<=6;k++) {
+  for (let n=0;n<=k+1;n++) {
+    const {blocks,survivors,degree}=familyTest(p,k,n);
+    if (blocks.length!==(n<k?1:n===k?2:p) || blocks.flat().length!==p ||
+        (n===0 && survivors!==degree) || (n===k && survivors!==(p**k).toLocaleString('en-US'))) {
+      problems.add('Incorrect family distinction');
+    }
+  }
+}
+const pairCounts=[0,0,0];
+for (const a of loops) for (const b of loops) {
+  const test=compare(a,b);
+  pairCounts[test.count?0:test.points.length===test.lines.length?1:2]++;
+}
+if (loops.length!==168 || pairCounts.join()!=='4116,19656,4452') problems.add('Incorrect seven-sheet pair classification');
+const [probeA,probeB,probeC]=['A','B','C'].map(name=>loops.find(g=>g.name===name));
+const joint=compare(probeA,probeB);
+const found=compare(...witness(probeA,probeC));
+if (joint.points.length!==3 || joint.lines.length!==1 || found.points.length===found.lines.length) {
+  problems.add('Incorrect simultaneous fixed counts or word witness');
+}
+const ticks=n=>Array.from({length:n},(_,i)=>i);
+const special=[...ticks(10),11,13];
+if (schedule(ticks(11)).fixed || !schedule(ticks(12)).fixed || schedule(ticks(13)).interval ||
+    !schedule(ticks(14)).unknown || !schedule(special).interval || schedule(special).unknown ||
+    !schedule([...ticks(12),13]).unknown || special.some(x=>!schedule(special.filter(t=>t!==x)).fixed)) {
+  problems.add('Incorrect position sensor schedules');
+}
 const markedPage=pages.get(chaosOverview+'docs/frontier-marked.html');
 if (!['experiment','jt-loops','jt-status','jt-even','jt-odd','jt-link'].every(id=>markedPage?.ids.has(id)) ||
     !['marked.js','marked-model.js','assets/marked.css'].every(f=>files.has(f))) {
