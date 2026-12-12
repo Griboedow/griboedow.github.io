@@ -37,8 +37,8 @@ export const featured = [
   },
   {
     repo: 'chua-cantor-spectrum',
-    path: 'README.ru.md',
-    studyLabel: 'По-русски',
+    path: 'docs/21-delays.md',
+    studyLabel: 'Delay theorem',
     sourceImage: 'figures/spectrum.png',
     // Panel A of the manuscript figure, cropped to the marked arc.
     crop: [0.02, 0.22, 0.53, 0.70],

@@ -1,3 +1,4 @@
+import { rates } from '../static/prediction.js';
 import { hilbert, sample as twinSample } from '../static/twins.js';
 import { crossing, responses, compatible, cubicResponse, variation, waves, informationCost, recoverPoint, angleReadings } from '../static/hidden-model.js';
 import { compare, loops, schedule, witness, familyTest } from '../static/observation-model.js';
@@ -37,6 +38,7 @@ const chaosOverview = projectUrl('chaos-attractor-lab');
 const chaosImageBase = 'https://raw.githubusercontent.com/Griboedow/chaos-attractor-lab/' + revision.sources['chaos-attractor-lab'] + '/';
 const readmePortraits = new Map();
 const legacyReadmes = new Map(Object.keys(names).map(repo => [projectUrl(repo) + 'README.html', projectUrl(repo)]));
+legacyReadmes.set(projectUrl('chua-cantor-spectrum')+'README.ru.html',projectUrl('chua-cantor-spectrum')+'docs/README.html');
 const pages = new Map();
 const mappedFiles = new Set();
 for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
@@ -173,10 +175,18 @@ const spectrum = projectUrl('chua-cantor-spectrum');
 const contents = spectrum + 'docs/README.html';
 const chapters = [...pages.keys()].filter(path => path.startsWith(spectrum) && /\/docs\/\d+-[^/]+\.html$/.test(path));
 const linksTo = (from, to) => from?.links.some(({value}) => new URL(value, from.url).href === site + to);
-if (!linksTo(home, contents) || !linksTo(home, spectrum + 'README.ru.html') ||
-    !linksTo(pages.get(spectrum), contents) || chapters.length < 19 ||
+if (!linksTo(home, contents) || !linksTo(home, spectrum + 'docs/21-delays.html') ||
+    !linksTo(pages.get(spectrum), contents) || chapters.length < 25 ||
     chapters.some(path => !linksTo(pages.get(contents), path) || !linksTo(pages.get(path), contents))) {
   problems.add('Incomplete Chua frequency spectrum article navigation');
+}
+const forecastPage = spectrum+'docs/25-prediction.html';
+if (!linksTo(home,forecastPage+'#prediction-rate') ||
+    !['prediction-rate','pr-plot','pr-h','pr-zoom','pr-step','pr-full','pr-gap'].every(id=>pages.get(forecastPage)?.ids.has(id)) ||
+    !files.has('prediction.js') || !files.has('assets/prediction.css') ||
+    rates(Math.PI/2)[0] !== 1 || rates(Math.PI)[1] !== 1 ||
+    Math.abs(rates(.25)[1]-.2454230519)>1e-10 || rates(8*Math.PI/9)[1]>=rates(Math.PI/2)[1]) {
+  problems.add('Missing prediction reader or invalid forecast rates');
 }
 const twinPage = spectrum+'docs/15-twins.html';
 if (!linksTo(home,twinPage+'#phase-twins') ||

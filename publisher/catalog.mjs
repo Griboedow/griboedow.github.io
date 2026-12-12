@@ -75,7 +75,7 @@ const groups = new Map([
 function groupFor(repo, entry) {
   const { path } = entry;
   if (entry.format === 'HTML report' || entry.format === 'HTML source') return 'supplements';
-  if (['README.md', 'README.ru.md', 'docs/README.md', 'docs/research-index.md', 'docs/research-guide.md'].includes(path)) return 'overview';
+  if (['README.md', 'docs/README.md', 'docs/research-index.md', 'docs/research-guide.md'].includes(path)) return 'overview';
   if (repo === 'chua-gpu-atlas' && ['docs/chua-simulator.md','docs/chua-faq.md'].includes(path)) return 'overview';
   if (path.startsWith('yarn/')) return 'yarn';
   if (path.startsWith('vehicles/')) return 'vehicles';

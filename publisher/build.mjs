@@ -1,3 +1,4 @@
+import { addPrediction } from './prediction.mjs';
 import { addHidden } from './hidden.mjs';
 import { addObservationTest } from './observations.mjs';
 import { addFrontier, addLoopTest } from './frontier.mjs';
@@ -57,8 +58,7 @@ async function publishSpectrum(project) {
   project.articleUrl = project.entries.get('docs/README.md').url;
   const descriptions = {
     'README.md': 'Turn one clock to select knotted tori and a Cantor set of solid responses in a forced Chua circuit.',
-    'README.ru.md': 'Как один сигнал даёт узловые торы и открытый шар в системе Чуа. Почему даже корреляции третьего порядка не определяют объём.',
-    'docs/README.md': 'Nineteen chapters on forced Chua trajectories, from sharp dimension spectra to identical lag statistics, knots and continuous densities.',
+    'docs/README.md': 'Twenty-five chapters on forced Chua trajectories, from sharp dimension spectra and knotted tori to finite delay laws and optimal prediction.',
     'docs/01-system.md': 'Two clocks drive a stable Chua circuit. We derive the steady solution and explain when the phase image equals the trajectory closure.',
     'docs/02-cantor.md': 'An explicit input makes the response dimension equal to 5/2 on a Cantor set and 2 at all other irrational frequency ratios.',
     'docs/03-bound.md': 'Fourier estimates bound the Hausdorff and packing dimensions of the frequency ratios that can produce a large response dimension.',
@@ -77,6 +77,12 @@ async function publishSpectrum(project) {
     'docs/17-knots.md': 'A single trigonometric polynomial selects any finite ordered list of knotted tori by varying one frequency. A rougher input can also fill a ball.',
     'docs/18-rigidity.md': 'A genuinely two-angle drive can collapse the phase image to a curve at most once. A smooth example produces infinitely many shrinking loops.',
     'docs/19-critical.md': 'A Cantor set reaches the sharp dimension in every cylinder with jointly continuous time densities. The same open ball works across a whole cylinder.',
+    'docs/20-velocity.md': 'In two published experiments, changing a velocity delay from one tenth to one ninth of a turn changes the dimension from 7/3 to 5/2.',
+    'docs/21-delays.md': 'An analytic voltage driven by two angles has smooth joint laws for every finite set of distinct samples. Its infinite past determines the angles.',
+    'docs/22-memory.md': 'A bank of fading memories gives an infinite-dimensional topological torus with smooth laws for every finite set of independent linear observations.',
+    'docs/23-records.md': 'Two inputs can agree exactly on every measured interval while producing different asymptotic dimensions at the experimental frequency itself.',
+    'docs/24-criterion.md': 'Packing dimension zero characterizes compact sets of irrational frequency ratios that admit smooth delay laws at every finite length.',
+    'docs/25-prediction.md': 'Compare two sampling rates and compute the sharp error exponent of the best nonlinear predictor for a two-clock voltage with pure point spectrum.',
     'docs/07-references.md': 'Related work on almost periodic trajectories, exceptional frequency ratios and dimension distortion, with references for the initial constructions.',
   };
   for (const [path, description] of Object.entries(descriptions)) project.entries.get(path).description = description;
@@ -102,8 +108,7 @@ function projectNav(project, view, catalogIds = '') {
     <span aria-hidden="true">/</span>${directory}${quick}</nav>`;
 }
 
-function legacyReadme(project) {
-  const url = projectUrl(project.repo);
+function legacyReadme(project, url=projectUrl(project.repo)) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${escape(project.title)}</title><link rel="canonical" href="${site}${url}"><meta name="robots" content="noindex">
 <script>location.replace(${JSON.stringify(url)} + location.search + location.hash)</script>
@@ -223,6 +228,7 @@ try {
       let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
       if (p.repo === 'chua-cantor-spectrum' && path === 'docs/09-spectrum.md') html = addSpectrum(html);
       if (p.repo === 'chua-cantor-spectrum' && path === 'docs/15-twins.md') html = addTwins(html);
+      if (p.repo === 'chua-cantor-spectrum' && path === 'docs/25-prediction.md') html = addPrediction(html);
       if (localFigures && !entry.html) {
         html = await embedInverse(localFigures(html), path, p, cache);
         if (path === 'docs/chua-faq.md') html = questions(html);
@@ -258,6 +264,9 @@ try {
       if (overview && p.repo === 'chua-gpu-atlas') p.cardDescription = description;
       await page(url,layout({repo:p.repo,title,description,url,dataset:dataDescription(p,path,description),type:overview ? 'website' : 'article',math:html.includes('class="katex'),projectOverview:overview,body}));
       if (overview) await writeFile(join(output,'research',p.repo,'README.html'),legacyReadme(p));
+      if (overview && p.repo === 'chua-cantor-spectrum') {
+        await writeFile(join(output,'research',p.repo,'README.ru.html'),legacyReadme(p,projectUrl(p.repo)+'docs/README.html'));
+      }
     }
   }
   await page('/',home(projects,illustrations));
