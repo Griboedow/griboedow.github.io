@@ -59,3 +59,21 @@
   .atlas-more select { flex-basis: 13.75rem; width: 100%; }
   .atlas-tools, .atlas-tabs { flex-wrap: wrap; }
 }
+#cube-demo { font: 400 1rem/1.45 var(--sans); background: white; margin: 1.25rem 0; border: 1px solid var(--line); border-radius: .5rem; padding: clamp(.85rem, 3vw, 1.45rem); }
+#cube-demo p { margin: 0 0 .85rem; }
+.cube-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.cube-views figure { margin: 0; }
+.cube-views canvas { display: block; width: 100%; }
+#cube-demo figcaption { font-size: .85rem; color: var(--muted); text-align: center; margin-top: .35rem; }
+.cube-action, .cube-action label { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.cube-action { margin-block: 1.1rem; gap: .7rem 1.75rem; }
+.cube-action button { font: 600 1rem var(--sans); color: white; background: var(--ink); padding: .7rem .85rem; border: 0; cursor: pointer; border-radius: .3rem; min-width: min(100%, 14.5rem); }
+.cube-action button:hover { background: var(--link); }
+.cube-action label { flex: 1 1 15rem; min-height: 2.5rem; }
+.cube-action input { min-width: 6rem; flex: 1; accent-color: var(--link); cursor: pointer; }
+#cube-m { min-width: 2rem; }
+#cube-state { display: block; font: 550 1.58rem/1.16 var(--serif); margin-bottom: .45rem; }
+#cube-counts { color: var(--link); font: 600 clamp(1.05rem,3.8vw,1.35rem)/1.4 var(--sans); margin: .25rem 0 .6rem; }
+.cube-bound { border-top: 1px solid var(--line); padding-top: .75rem; color: var(--muted); }
+.cube-bound b { color: var(--ink); }
+#atlas-pair { font-size: .88rem; padding: .42rem .65rem; margin-top: .45rem; text-align: left; }

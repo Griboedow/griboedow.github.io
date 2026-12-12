@@ -6,7 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
 import { createFeaturedImages } from './featured.mjs';
-import { addAtlas } from './atlas.mjs';
+import { addAtlas, addCubeDemo } from './atlas.mjs';
 import { withProjectFigures } from './project-figures.mjs';
 import { chuaFigures, linkCards } from './chua.mjs';
 import { loadSupplements } from './supplements.mjs';
@@ -142,6 +142,7 @@ try {
       const article = /<h1[ >]/.test(html) ? html : '<h1>' + escape(title) + '</h1>' + html;
       let content = overview ? await withProjectFigures(article,p,output,cache,illustrations) : article;
       if (overview && p.repo === 'chaos-attractor-lab') content = await addAtlas(content,p,cache,output);
+      if (p.repo === 'chaos-attractor-lab' && path === 'docs/atlas-lace.md') content = addCubeDemo(content);
       const body = `<div class="frame article-frame">${projectNav(p,overview ? 'overview' : 'study',catalogIds)}
       <article class="paper">${content}</article>
       <aside class="provenance"><strong>Source</strong><div><a href="${origin}/blob/${p.sha}/${encoded}">${escape(path)}</a>

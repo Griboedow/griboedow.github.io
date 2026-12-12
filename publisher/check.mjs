@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import sanitizeHtml from 'sanitize-html';
 import { catalogUrl, documentUrl, projectUrl, names, site } from './layout.mjs';
 import { featured } from './featured.mjs';
+import { grid } from '../static/cube-pair.js';
 import { portraitSource } from './project-figures.mjs';
 
 // Check the deployed layout without fetching an external host or modifying dist.
@@ -168,6 +169,26 @@ const audit = chaosOverview + 'docs/attraction-audit.html';
 const cases = JSON.parse(await readFile(join(dist,'assets/atlas.json'),'utf8'));
 const trials = JSON.parse(await readFile(join(dist,'assets/atlas-trials.json'),'utf8'));
 const published = new Set(cases.rows.concat(trials).map(row=>row.id));
+const cubePage=pages.get(chaosOverview+'docs/atlas-lace.html');
+if (!cubePage?.ids.has('cube-demo') || !files.has('cube-pair.js') || !chaos.ids.has('atlas-pair')) {
+  problems.add('Missing one-cube comparison');
+}
+const pairs=cases.rows.filter(row=>row.family==='lace');
+for(const [i,row] of pairs.entries()) {
+  const twin=pairs[i^1];
+  if (!twin || row.bounds.dimension!==twin.bounds.dimension || row.entropy!==twin.entropy ||
+      row.rate!==twin.rate || Boolean(row.bounds.cycles)===Boolean(twin.bounds.cycles)) {
+    problems.add('Invalid section pair '+row.id);
+  }
+}
+for(let m=7;m<=101;m+=2) {
+  const a=grid(m,false), b=grid(m,true);
+  if(a.rank!==0 || b.rank!==1 || a.points.length!==3*m-1 || a.points.length!==b.points.length ||
+     JSON.stringify(a.points.slice(0,-1))!==JSON.stringify(b.points.slice(0,-1)) ||
+     a.points.at(-1).join()!=='2,1,0' || b.points.at(-1).join()!=='1,1,0') {
+    problems.add('Wrong one-cube pair at mesh '+m);
+  }
+}
 const caseLinks = pages.get(chaosOverview+'docs/atlas.html')?.links ?? [];
 for (const row of cases.rows) {
   const jump = chaosOverview+'?case='+row.id+'#explore';

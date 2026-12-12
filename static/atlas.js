@@ -127,10 +127,17 @@ async function start() {
     for (const button of strip.children) button.setAttribute('aria-pressed',String(button.dataset.id===entries[index].id));
   }
 
-  function select(id, update=true) {
+  function select(id, update=true, keepAngle=false) {
     const index=Math.max(0,entries.findIndex(r=>r.id===id)), row=entries[index], b=row.bounds;
     picker.value=row.id;
     title.textContent=row.name;
+    const pair=byId('pair');
+    const partner=family==='lace' && /^lace-[0-9]{2}$/.test(row.id) ? entries[index^1] : null;
+    pair.hidden=!partner;
+    if (partner) {
+      pair.textContent='Same dimension · see '+partner.name;
+      pair.onclick=()=>select(partner.id,true,true);
+    }
     byId('theorem').textContent=row.theorem;
     byId('rate').textContent=row.rate;
     byId('entropy').textContent=row.entropy;
@@ -149,7 +156,7 @@ async function start() {
     url.hash='explore';
     byId('share').href=url.href;
     if (update) history.replaceState(null,'',url);
-    spin(false); home();
+    spin(false); if(!keepAngle)home();
     const n=family==='lace'?190000:N;
     q=cloud(row,n); paint(); previews(index);
     byId('date').textContent=n.toLocaleString('en-US')+' points · drawn '+drawn;

@@ -61,6 +61,7 @@ ${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).re
 <link rel="stylesheet" href="/assets/site.css">
 ${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type="module" src="/chua-simulator.js"></script>' : ''}
 ${chaos && (projectOverview || url.endsWith('/docs/attraction-audit.html')) ? '<link rel="stylesheet" href="/assets/portrait-filter.css">' : ''}
+${chaos && url.endsWith('/docs/atlas-lace.html') ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/cube-pair.js"></script>' : ''}
 ${chaos && projectOverview ? '<link rel="stylesheet" href="/assets/atlas.css"><script type="module" src="/atlas.js"></script>' : ''}
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}

@@ -73,6 +73,7 @@ export async function addAtlas(html, project, cache, output) {
           <select aria-label="Example" id="atlas-list"></select><button type="button" id="atlas-next" aria-label="Next example">→</button></div>
           <div aria-live="polite" aria-atomic="true">
             <h3 id="atlas-name"></h3><p id="atlas-theorem"></p>
+            <button type="button" id="atlas-pair" hidden></button>
           </div>
           <dl><div><dt>Entropy</dt><dd id="atlas-entropy"></dd></div><div><dt>Contraction ≤</dt><dd id="atlas-rate"></dd></div></dl>
           <a id="atlas-proof" href="${escape(proofs.solenoid)}">Read the proof →</a>
@@ -88,10 +89,35 @@ export async function addAtlas(html, project, cache, output) {
       <small id="atlas-date"></small></div>
     </div>
     <nav class="atlas-links" aria-label="Attractor proofs">
-      <a href="${escape(index)}">Case tables</a><a href="${escape(lean)}">Lean verification</a>
+      <a href="${escape(index)}">Case tables</a><a href="${escape(proofs.lace)}#one-cube-is-enough">Move one cube</a>
+      <a href="${escape(lean)}">Lean verification</a>
       <a href="${escape(audit)}">Earlier portraits and open questions</a></nav>
     </section>`;
   const marker = '<h2 id="portrait-gallery">';
   if (!html.includes(marker)) throw new Error('Gallery anchor missing');
   return html.replace(marker, () => view+marker);
+}
+
+export function addCubeDemo(html) {
+  const marker='<h2 id="one-cube-is-enough">One cube is enough</h2>';
+  if (!html.includes(marker)) throw new Error('Missing cube comparison section');
+  return html.replace(marker,marker+`
+    <section id="cube-demo" aria-label="One-cube experiment" hidden>
+      <p>Each dot represents one cube. A line marks contact through a face. Move the orange cube and watch the number of independent loops as the pattern repeats.</p>
+      <div class="cube-views">
+        <figure><canvas id="cube-whole" width="800" height="630" aria-label="First-level graph along the three axes" role="img"></canvas><figcaption>All contacts in 3D</figcaption></figure>
+        <figure><canvas id="cube-detail" width="800" height="630" role="img"></canvas><figcaption>Central patch at z = 0</figcaption></figure>
+      </div>
+      <div class="cube-action"><button type="button" id="cube-move">Move the cube one step</button>
+        <label for="cube-mesh">Mesh <output id="cube-m" for="cube-mesh"></output>
+          <input type="range" min="7" max="101" step="2" value="9" id="cube-mesh">
+        </label>
+      </div>
+      <div aria-live="polite">
+        <strong id="cube-state"></strong>
+        <div>Independent loops at levels 1 to 4</div><div id="cube-counts"></div>
+        <p id="cube-result"></p>
+        <div class="cube-bound">Both maps have <b id="cube-k"></b> branches. From any common start, every coordinate differs by at most <b id="cube-bound"></b> at every step.</div>
+      </div>
+    </section>`);
 }
