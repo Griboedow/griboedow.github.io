@@ -182,7 +182,7 @@ const labLinks = new Set(chaos.links.map(({value})=>new URL(value,site+chaosOver
   .filter(url=>url.startsWith(site+shapeLab+'?family=') && url.endsWith('#viewer')));
 if (!['viewer','fr-proof','fr-range','fr-view','fr-bits'].every(id=>labPage?.ids.has(id)) ||
     !['frontier.js','frontier-models.js','assets/frontier.css','assets/frontier-returns.json',
-      'assets/frontier-basins.json'].every(f=>files.has(f))) {
+      'assets/frontier-basins.json','assets/frontier-integers.json'].every(f=>files.has(f))) {
   problems.add('Incomplete shape lab or missing portrait links');
 }
 for(const [field,cases] of Object.entries({shells:[1,54], linked:[1,7], cables:[5,27], combs:[1,2],
@@ -194,7 +194,7 @@ for(const [field,cases] of Object.entries({shells:[1,54], linked:[1,7], cables:[
 }
 for(const [field,design] of Object.entries(families)) {
   const rows = design.rows.length ? design.rows :
-    JSON.parse(await readFile(join(dist,'assets/frontier-'+(field==='precision'?'returns':'basins')+'.json'),'utf8'));
+    JSON.parse(await readFile(join(dist,'assets/frontier-'+(field==='precision'?'returns':field)+'.json'),'utf8'));
   const ids = new Set(rows.map(r=>r.id));
   if (!pages.has(chaosOverview+'docs/'+design.proof+'.html') || !ids.has(design.first) || ids.size!==rows.length) {
     problems.add('Invalid shape lab settings for '+field);

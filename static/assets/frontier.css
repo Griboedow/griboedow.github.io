@@ -67,7 +67,7 @@
   .fr-links {font-size:.85rem}
 }
 
-.frontier[data-study=loops] #fr-view,.frontier[data-study=basins] #fr-view {cursor:auto;touch-action:auto}
+.frontier[data-study=integers] #fr-view,.frontier[data-study=loops] #fr-view,.frontier[data-study=basins] #fr-view {cursor:auto;touch-action:auto}
 #fr-bits {display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}
 #fr-bits button {font-size:.92rem;padding:.45rem .72rem;background:#173643;color:#e3f4fa;border-color:#446674}
 #fr-bits button[aria-pressed=true] {color:#371e0c;background:#ffc07b;border-color:#ffc07b}

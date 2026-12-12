@@ -149,6 +149,17 @@ export const families = {
       source:'Gold tracks this start. Cyan tracks '+(r.id===1?'the fully rounded start':'the exact decimals')+'. Distances below 10⁻¹⁵ share a baseline. Each update uses the real map, with rigorous error bounds for the plotted values.'
     })
   },
+  integers: {
+    label:'Integer maps', proof:'frontier-polynomial', first:574712355, rows:[], tilt:0,
+    category:'One integer, several attractors',
+    describe:r=>({
+      name:r.returns.length+' coexisting attractors',
+      result:'Each panel follows a different neighborhood of the same plane map. One return takes k updates. The corresponding attracting set has exactly k connected components.',
+      facts:{'Integer parameter':r.id,'Polynomial degree':2*r.returns.length,
+             'Component counts':r.returns.map(t=>t.k).join(' · '),'Entropy per set':'≥ (log 2) / (2k)'},
+      source:'Each gold curve uses 129 certified values of a rescaled return. The proof checks a full rectangle in each panel. Change the integer to see the returns move between centers.'
+    })
+  },
   precision: {
     label:'Precision',proof:'frontier-cascade',first:64,rows:[],category:'Certified return diagram',
     describe:r=>({

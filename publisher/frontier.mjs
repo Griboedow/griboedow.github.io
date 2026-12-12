@@ -14,6 +14,13 @@ export async function addFrontier(html, project, cache, output) {
   if (outcomes.length!==8 || outcomes.some((r,i)=>r.id!==i+1 || r.values.length!==551 ||
       !r.values.every(Number.isSafeInteger) || !r.entry)) throw new Error('Bad basin graph');
   await writeFile(join(output,'assets','frontier-basins.json'),JSON.stringify(outcomes)+'\n');
+  const integers = JSON.parse(await readSource(cache,project,'records/frontier-integers.json'));
+  if (!integers.some(r=>r.id===33043) || integers.some(r=>!Number.isSafeInteger(r.id) ||
+      r.returns.length<2 || r.returns.length>4 || r.returns.some(circle=>
+      circle.values.length!==129 || !circle.values.every(q=>Number.isSafeInteger(q) && Math.abs(q)<=1000000)))) {
+    throw new Error('Bad simultaneous polynomial returns');
+  }
+  await writeFile(join(output,'assets','frontier-integers.json'),JSON.stringify(integers)+'\n');
   const controls = Object.entries(families).map(([field, design]) => {
     if (!project.entries.has('docs/'+design.proof+'.md')) throw new Error('Missing proof for '+field);
     return '<button type="button" aria-pressed="'+(field==='shells')+'" data-study="'+field+'">'+design.label+'</button>';

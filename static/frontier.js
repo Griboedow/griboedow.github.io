@@ -224,10 +224,38 @@ function circuits() {
   ctx.restore();
 }
 
+function integerReturns() {
+  ctx.save();
+  ctx.fillStyle='#061620';ctx.fillRect(0,0,w,w);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='25px sans-serif';ctx.fillStyle='#f0fbfe';
+  const big=row.returns.length===2;
+  ctx.fillText('After one return',m,big?118:31);
+  row.returns.forEach(({k,values},i)=>{
+    const x=193+334*(i%2),y=big?350:194+305*Math.floor(i/2);
+    ctx.strokeStyle='#416372';ctx.lineWidth=1.5;
+    ctx.strokeRect(x-146,y-104,292,208);
+    ctx.beginPath();ctx.moveTo(x-146,y);ctx.lineTo(x+146,y);
+    ctx.moveTo(x,y-104);ctx.lineTo(x,y+104);ctx.stroke();
+    ctx.strokeStyle='#ffcb73';ctx.lineWidth=3.7;ctx.beginPath();
+    for(let j=0;j<129;j++)ctx.lineTo(x+146*(j/64-1),y-values[j]*.000104);
+    ctx.stroke();
+    ctx.fillStyle='#b9eae8';ctx.fillText('Center '+i+'   ·   k = '+k,x,y+133);
+  });
+  if(row.returns.length===3) {
+    ctx.fillStyle='#bad0db';ctx.font='24px sans-serif';
+    ctx.fillText('Same formula',527,471);ctx.fillText('Different return times',527,511);
+  }
+  ctx.fillStyle='#c2dbe4';ctx.font='23px sans-serif';
+  ctx.fillText('Input and output scaled from −1 to 1',m,big?585:691);
+  ctx.restore();
+}
+
 function paint() {
   if(mode==='precision')diagram();
   else if(mode==='basins')tracks();
   else if(mode==='loops')circuits();
+  else if(mode==='integers')integerReturns();
   else if(alternate)alternateChart();
   else if(shape) {project();if(mode==='combs')combGuide();}
 }
@@ -244,17 +272,17 @@ function frame(t) {
 }
 function spin(value) {
   cancelAnimationFrame(request);
-  spinning=value&&mode!=='precision'&&mode!=='combs'&&mode!=='basins'&&mode!=='loops'&&!alternate;
+  spinning=value&&mode!=='precision'&&mode!=='integers'&&mode!=='combs'&&mode!=='basins'&&mode!=='loops'&&!alternate;
   get('spin').textContent=spinning?'Pause':'Rotate';
   get('spin').setAttribute('aria-pressed',String(spinning));
   if(spinning) {last=performance.now();request=requestAnimationFrame(frame);}
 }
 function scaleBy(factor) {
-  if(mode==='precision'||mode==='basins'||mode==='loops'||alternate)return;
+  if(mode==='precision'||mode==='integers'||mode==='basins'||mode==='loops'||alternate)return;
   zoom=Math.max(1,Math.min(mode==='combs'?16:3.2,zoom*factor));paint();
 }
 function turn(a,b) {
-  if(mode==='precision'||mode==='basins'||mode==='loops'||mode==='combs'||alternate)return;
+  if(mode==='precision'||mode==='integers'||mode==='basins'||mode==='loops'||mode==='combs'||alternate)return;
   spin(false);az+=a;el=Math.max(-Math.PI/2,Math.min(Math.PI/2,el+b));paint();
 }
 
@@ -271,7 +299,7 @@ function show(id,keepCamera=false,permalink=false) {
   get('name').textContent=data.name;
   get('result').textContent=data.result;
   get('sampling').textContent=data.source;
-  get('proof').href=design.proof+'.html'+(mode==='basins'?'#one-rounding-cell-meets-two-basins':'');
+  get('proof').href=design.proof+'.html'+(mode==='basins'?'#one-rounding-cell-meets-two-basins':mode==='integers'?'#small-integer-examples':'');
   get('facts').replaceChildren(...Object.entries(data.facts).map(([field,value])=>{
     const a=document.createElement('dt'),b=document.createElement('dd');
     a.textContent=field;b.textContent=value;
@@ -279,7 +307,7 @@ function show(id,keepCamera=false,permalink=false) {
   }));
   const isGraph=mode==='precision',flat=mode==='combs';
   const basin=mode==='basins',loops=mode==='loops';
-  get('tools').hidden=isGraph||basin||loops;
+  get('tools').hidden=isGraph||basin||loops||mode==='integers';
   get('bits').hidden=!basin&&!loops;
   get('bits').setAttribute('aria-label',loops?'Combine base directions':'Round each input once to binary64');
   get('spot').hidden=mode!=='rotor'&&!flat;
@@ -300,6 +328,10 @@ function show(id,keepCamera=false,permalink=false) {
     canvas.setAttribute('aria-label',loops?row.turns.map((t,i)=>
       'Space '+(i?'B':'A')+', circles reversed: '+(t.map((v,j)=>v?j+1:'').filter(Boolean).join(', ')||'none')).join('. '):'Distances to the fixed point over 550 updates. Toggle a coordinate to select exact or rounded.');
     shape=null;
+  } else if(mode==='integers') {
+    shape=null;
+    get('caption').textContent='Each panel spans the full width of its own return box';
+    canvas.setAttribute('aria-label','Normalized first returns at centers with component counts '+row.returns.map(t=>t.k).join(', '));
   } else if(isGraph) {
     get('range').value=row.id;
     get('k').value=row.id;
@@ -322,18 +354,18 @@ async function choose(field,id,initial=false) {
   const stamp=++ticket;
   if(!Object.hasOwn(families,field))field='shells';
   const next=families[field];
-  if((field==='precision'||field==='basins')&&!next.rows.length) {
-    const response=await fetch(field==='precision'?'/assets/frontier-returns.json':'/assets/frontier-basins.json');
+  if(!next.rows.length) {
+    const response=await fetch('/assets/frontier-'+(field==='precision'?'returns':field)+'.json');
     if(!response.ok)throw new Error('Missing return samples');
     const entries=await response.json();
     if(stamp!==ticket)return;
-    next.rows=entries.map(r=>({...r,name:field==='precision'?r.id+' components':[1,2,4].map(b=>((r.id-1)&b)?'Float':'Exact').join(' / ')}));
+    next.rows=entries.map(r=>({...r,name:field==='integers'?'Parameter '+r.id:field==='precision'?r.id+' components':[1,2,4].map(b=>((r.id-1)&b)?'Float':'Exact').join(' / ')}));
   }
   mode=field;design=next;
   viewer.dataset.study=field;
   tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.study===field)));
   const select=get('case');select.replaceChildren();
-  design.rows.forEach(r=>select.add(new Option((field==='precision'||field==='rotor'||field==='basins'||field==='loops'?'':r.id+' · ')+r.name,r.id)));
+  design.rows.forEach(r=>select.add(new Option((field==='precision'||field==='rotor'||field==='integers'||field==='basins'||field==='loops'?'':r.id+' · ')+r.name,r.id)));
   show(id??selected.get(field)??design.first,false,initial);
   get('error').hidden=true;viewer.hidden=false;
 }
@@ -362,7 +394,7 @@ function volumeCase() {
   return design.rows.find(t=>t.N===row.N&&t.q===(row.q?0:1)).id;
 }
 canvas.onpointerdown=e=>{
-  if(mode==='precision'||mode==='basins'||mode==='loops'||mode==='combs'||alternate||!e.isPrimary||e.button!==0)return;
+  if(mode==='precision'||mode==='integers'||mode==='basins'||mode==='loops'||mode==='combs'||alternate||!e.isPrimary||e.button!==0)return;
   spin(false);canvas.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY];
 };
 canvas.onpointermove=e=>{
