@@ -95,7 +95,7 @@ function projectNav(project, view, catalogIds = '') {
   const origin = view === 'overview' ? '<span aria-current="page">Project overview</span>' : `<a href="${overview}">${name}</a>`;
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
-    `<a href="${overview}results/chua-torus/README.html#torus">Choose a knot</a><a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-global/README.html#global">Compare layers</a><a href="${overview}results/chua-global-width/README.html#global-width">Widths</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
+    `<a href="${overview}results/chua-torus/README.html#torus">Choose a knot</a><a href="${overview}results/chua-growth/EXPONENTIAL.html#growth">Decode a knot</a><a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-global/README.html#global">Compare layers</a><a href="${overview}results/chua-global-width/README.html#global-width">Widths</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
     : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}docs/frontier.html#viewer">Shape lab</a><a href="${overview}docs/frontier-observability.html">Observability</a><a href="${overview}#explore">Atlas</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
@@ -161,6 +161,20 @@ try {
   const chuaStudies = slug('Griboedow/chua-gpu-atlas').entries;
   const descriptions = {
     'global/README':'Compare any two of 541 Chua orbit records. See which orbits share a layer, what separates them, and how to check the proof.',
+    'growth/EXPONENTIAL':'Decode a message from a Chua knot. Exponentially many attracting knot types share a voltage word, peak count and switch count, with disjoint windows in beta.',
+    'growth/README':'Count attracting Chua orbits by factorizations of the return count and distinguish satellite knots by their companion and winding number.',
+    'growth/CAPACITY':'How many messages can linking numbers distinguish? Count the distinct readings of Chua knot codes and construct a word for any reading by rank.',
+    'growth/CODES':'Recover a binary message from linking numbers by counting reversals of strand order in a quadratic return map.',
+    'growth/LIFTS':'How linking in a cyclic cover identifies the return code of an attracting satellite knot in Chua’s circuit.',
+    'growth/MARKER':'Read a bit of a Chua knot from two linking numbers. Count periodic orbits with the same number of upward returns.',
+    'growth/TILES':'Use variable length codes to distinguish attracting knots in Chua’s circuit by linking numbers.',
+    'growth/GAPS':'Why the stability windows of a family of encoded periodic orbits in Chua’s circuit are separated.',
+    'growth/FOLD':'Derive the width of a stability window from derivatives at the saddle-node for long periodic orbits near a Chua homoclinic tangency.',
+    'growth/LIMITS':'A set of Hausdorff dimension one where every neighborhood contains exponentially many attracting Chua knots as the crossing budget increases.',
+    'growth/UPPER':'Unconditional upper bounds on the number of Chua layers and coexisting attracting cycles at a bounded number of outward passages.',
+    'computable/README':'Construct a computable Chua parameter with infinitely many coexisting attracting knots by nested rational intervals.',
+    'effective/README':'Find attracting Chua orbits with prescribed stability margins and tune the contraction of a torus knot per period.',
+    'knot-range/README':'Recover diagrams from Chua trajectories and bound braid index, genus, crossing number and linking number using the voltage peak count.',
     'torus/README':'Choose a torus knot for Chua’s circuit. Predict its stability window, peak count and genus, and get verified settings and initial states for both mirrors.',
     'torus-coexistence/README':'A fixed Chua circuit can support infinitely many attracting periodic orbits with distinct knots and nonzero pairwise linking. Read the proof and dimension bounds.',
     'torus-coexistence/SATELLITES':'How infinitely many attracting Chua orbits wind around a common saddle torus knot at a single parameter.',

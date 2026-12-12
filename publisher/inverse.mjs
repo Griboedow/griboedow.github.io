@@ -25,6 +25,10 @@ function verifyPairs(data, audit) {
 const tools = {'peak-knots':'diagrams.json',global:'index.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
 
 export async function embedInverse(html, path, project, cache) {
+  if (path === 'results/chua-growth/CAPACITY.md')
+    return html.replace('</p>', () => '</p><div id="growth" data-capacity><a href="#replay">Run the calculation locally</a></div>');
+  if (path === 'results/chua-growth/EXPONENTIAL.md')
+    return html.replace('</p>', () => '</p><div id="growth"><a href="CODES.html">Read a worked example with five bits</a></div>');
   const name = /^results\/chua-(design|genealogy|signal|global|global-width|peak-knots|torus)\/README\.md$/.exec(path)?.[1];
   if (!name) return html;
   let markup = '<div id="' + name + '"></div>';

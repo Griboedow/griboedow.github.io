@@ -92,6 +92,49 @@ export function predict(N,refs) {
                  betaLimit(refs.beta,odd?lo.distance:hi.distance,odd,true)]}
 }
 
+// Exact decimal arithmetic for the multiplier target. Only mantissas grow.
+function parts(s) {
+  const [a,e='0']=s.split(/e/i)
+  return [BigInt(a.replace('.','')),Number(e)-(a.split('.')[1]?.length||0)]
+}
+
+function plain(m,places) {
+  const digits=String(m).padStart(places+1,'0')
+  return places?(digits.slice(0,-places)+'.'+digits.slice(-places)).replace(/\.?0+$/,''):digits
+}
+
+function rateSetting(fold,width,n,d,places) {
+  // β(-ρ) < center + error − C_lo (1+ρ)²/4, with the opposite
+  // enclosure for β(+ρ). Both are sufficient, even when ρ is tiny.
+  const [mid,err]=fold.slice(1,-1).split(' +/- ').map(parts)
+  const digits=Math.max(-mid[1],-err[1],-width[0][1]+2*places+2,-width[1][1]+2*places+2)
+  if(digits>4096) return null
+  const scale=([m,e])=>m*10n**BigInt(digits+e)
+  const left=scale(mid)+scale(err)-scale(width[0])*(d+n)**2n/(4n*d*d)
+  const right=scale(mid)-scale(err)-scale(width[1])*(d-n)**2n/(4n*d*d)
+  if(right-left<=4n) return null
+  const center=(left+right)/2n
+  const tolerance=outward([center-left-1n,-digits],false)
+  return {beta:plain(center,digits),beta_radius:tolerance}
+}
+
+export function rateBounds(row,value='0.1') {
+  if(!row.prediction||row.N<47) throw Error('The attraction theorem starts at N = 47.')
+  const text=String(value).trim().replace(',','.').replace('−','-')
+  const error='Enter a decimal ρ from 0.000000000001 up to, but excluding, 1.'
+  if(text.length>40||!/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d{1,2})?$/i.test(text)) throw Error(error)
+  const [n,e]=parts(text)
+  if(e>=0) throw Error(error)
+  const d=10n**BigInt(-e)
+  if(n>=d||n*10n**12n<d) throw Error(error)
+  const full=row.prediction.width.map(parts)
+  const width=full.map(([m,p],i)=>outward([m*n,p+e],i===1))
+  const percent=[plain(n*99969n,3-e),n*100031n>=100000n*d?'100':plain(n*100031n,3-e)]
+  const fold=row.window?.beta_upper
+  const setting=fold?rateSetting(fold,full,n,d,-e):null
+  return {radius_limit:plain(n,-e),percent,width,setting}
+}
+
 // Exact decimal arithmetic for the query and both parts of each Arb ball.
 // The common grid grows to fit all digits of the input, without truncation.
 export function identify(value,data) {
@@ -297,12 +340,62 @@ function copyButton(parent,label,plain) {
   }
 }
 
-function results(panel,row) {
+function attraction(panel,row,initial,update) {
+  const section=add(panel,'div','','tk-prediction tk-attraction')
+  add(section,'strong','How fast should the orbit attract?')
+  add(section,'p','Choose the largest allowed magnitude for either transverse multiplier over one full cycle. A smaller ρ asks for faster local attraction.')
+  const label=add(section,'label','Multiplier limit ρ · 10⁻¹² ≤ ρ < 1')
+  const input=add(label,'input','')
+  input.name='rho'
+  input.inputMode='decimal'
+  input.maxLength=40
+  input.autocomplete='off'
+  input.value=initial
+  const output=add(section,'div','','tk-rate-result')
+  output.setAttribute('role','status')
+  add(section,'a','How the attraction bounds are proved').href='../chua-effective/README.html#choosing-the-attraction-rate'
+  input.oninput=()=>{
+    output.replaceChildren()
+    let rate
+    try { rate=rateBounds(row,input.value) }
+    catch(error) {
+      input.setAttribute('aria-invalid','true')
+      add(output,'p',error.message,'tk-alert')
+      delete row.attraction
+      update(null)
+      return
+    }
+    input.removeAttribute('aria-invalid')
+    row.attraction=rate
+    update(rate.radius_limit)
+    line(output,'Share of the full window',rate.percent.join('% to ')+'%')
+    line(output,'Certified width in β at this limit',rate.width.join(' to '))
+    const details=add(output,'details','')
+    if(rate.setting) {
+      add(details,'summary','β setting for this attraction rate')
+      add(details,'p','The bounds hold for both mirror partners at every β in this tolerance. The launch state has a separate certificate at its original β.')
+      line(details,'β',rate.setting.beta)
+      line(details,'Allowed drift','±'+rate.setting.beta_radius)
+      copyButton(details,'Copy rate setting β',rate.setting.beta)
+    } else {
+      add(details,'summary','Why is there no β setting?')
+      add(details,'p',row.window?'The endpoint bounds are too wide to certify a setting at this limit.':'A setting needs a certified upper endpoint. The width bound holds without it.')
+    }
+    const command='python research/chua_effective/rate.py '+row.N+' --radius '+rate.radius_limit+(row.window?'':' --solve')
+    add(details,'p','Reproduce the bounds with the atlas repository.')
+    add(details,'code',command)
+    copyButton(details,'Copy command',command)
+  }
+  input.oninput()
+}
+
+function results(panel,row,rho,update) {
   const {launch,window:bounds,prediction}=row
   panel.replaceChildren()
   const width=add(panel,'div','','tk-width')
   add(width,'strong',bounds?'Certified width in β':'Predicted width in β · rigorous bounds')
   add(width,'code',bounds?bounds.width.replace('+/-','±'):prediction.width.join(' to '))
+  if(prediction) attraction(panel,row,rho,update)
   if(launch) {
     const box=add(panel,'div','','tk-launch')
     add(box,'strong',launch.yz_radius?'Launch this orbit':'Orbit seed')
@@ -398,6 +491,7 @@ function start(host,data) {
   const N=$('[name=N]'),p=$('[name=p]'),q=$('[name=q]'),mirror=$('[name=mirror]'),g=$('[name=genus]')
   const scene=attachScene(host)
   const url=new URL(location.href)
+  let rho=url.searchParams.get('rho')??'0.1'
   const integer=s=>/^[+-]?\d+$/.test(s)?Number(s):NaN
   const signed=s=>integer(s.trim().replace('−','-'))
   const format=n=>BigInt(n).toLocaleString('en')
@@ -433,13 +527,21 @@ function start(host,data) {
     $('.tk-caption').textContent=(n>201?'First of '+format(row.p)+' longitudinal turns. ':'')+
       'Standard torus knot, colored along the curve. The circuit traces the same knot with a different shape.'
     scene(row)
-    results($('.tk-data'),row)
     url.searchParams.set('N',String(n))
     if(inverted) url.searchParams.set('mirror','1')
     else url.searchParams.delete('mirror')
     url.hash='torus'
-    $('.tk-share').href=url.href
-    if(change) history.replaceState(null,'',url)
+    let loading=true
+    function update(value) {
+      if(value) rho=value
+      if(value&&value!=='0.1') url.searchParams.set('rho',value)
+      else url.searchParams.delete('rho')
+      $('.tk-share').href=url.href
+      if(change||!loading) history.replaceState(null,'',url)
+    }
+    if(!row.prediction) update(null)
+    results($('.tk-data'),row,rho,update)
+    loading=false
     $('.tk-download').onclick=()=>{
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([JSON.stringify(row,null,2)+'\n'],{type:'application/json'}))
