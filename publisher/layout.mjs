@@ -76,6 +76,7 @@ ${chaos && projectOverview ? '<link rel="stylesheet" href="/assets/atlas.css"><s
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}
 ${projectOverview ? '<link rel="stylesheet" href="/assets/project-figures.css"><script defer src="/legacy-catalog.js"></script>' : ''}
+${spectrum && url.endsWith('/docs/09-spectrum.html') ? '<link rel="stylesheet" href="/assets/spectrum.css"><script type="module" src="/spectrum.js"></script>' : ''}
 ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}
 </head><body${spectrum ? ' class="spectrum-study"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -96,7 +97,7 @@ export function home(projects, illustrations) {
     const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a><a class="project-shortcut" href="${overview}results/chua-design/README.html#design">Design an orbit</a><a class="project-shortcut" href="${overview}results/chua-global/README.html#global">Compare layers</a>` : '';
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
-    const article = project.articleUrl ? `<a class="project-shortcut" href="${escape(project.articleUrl)}">Full article</a>` : '';
+    const article = project.articleUrl ? `<a class="project-shortcut" href="${overview}docs/09-spectrum.html#levels">Explore levels</a><a class="project-shortcut" href="${escape(project.articleUrl)}">Full article</a>` : '';
     return `<li>${thumb}<div class="project-body"><h3>${escape(project.title)}</h3><p class="project-description">${escape(project.cardDescription)}</p>
       <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${article}${study}</div></div></li>`;
   }).join('');

@@ -1,0 +1,78 @@
+#levels {
+  --lv-blue:#112f3a; --lv-active:#0e625b;
+  font:430 1rem/1.45 var(--sans); font-variant-numeric:tabular-nums;
+  border:1px solid #bfd2ce; border-radius:12px; background:white;
+  margin:2rem 0; scroll-margin-top:1rem;
+}
+#levels p { margin:0; color:#405b62; font-size:.94rem }
+#levels button,#levels select {
+  font:600 .94rem/1.2 var(--sans); color:var(--ink); background:white; min-height:40px;
+  padding:.55rem .7rem; border:1px solid #aebfbd; border-radius:6px; cursor:pointer;
+}
+#levels button:hover,#levels select:hover { background:#e2f5ee }
+#levels :focus-visible { outline:3px solid #c7680d; outline-offset:2px }
+.lv-top,.lv-bottom { padding:clamp(1rem,3vw,1.65rem) }
+.lv-top { background:#edf5f2; border-radius:11px 11px 0 0; border-bottom:1px solid var(--line) }
+.lv-heading,.lv-row,.lv-navigate,.lv-step { display:flex; align-items:center; gap:.65rem; justify-content:space-between; flex-wrap:wrap }
+#level-title,#levels h3 { margin:0; padding:0; border:0; font:550 clamp(1.7rem,3vw,2.1rem)/1.08 var(--serif); letter-spacing:-.03em }
+#levels h3 { font-size:1.55rem }
+.lv-heading>a,.lv-heading label { font-size:.92rem }
+.lv-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(.9rem,3vw,1.6rem); margin-top:1.1rem; align-items:center }
+.lv-row { font-size:.99rem; font-weight:550; gap:.2rem .4rem }
+#level-t { font:600 1.8rem/1.1 var(--serif); letter-spacing:-.03em; color:var(--lv-active) }
+#level-x { font-size:1.2rem }
+#level-approx { font-size:.85rem; color:#456166 }
+.lv-number { white-space:nowrap; display:flex; align-items:baseline; gap:.35rem }
+#level-target { width:100%; margin:0; height:37px; accent-color:var(--lv-active); cursor:pointer; display:block }
+.lv-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.4rem }
+#levels .lv-presets button { padding:.45rem .2rem; min-height:38px }
+#levels .lv-presets button[aria-pressed=true] { color:white; background:var(--lv-blue); border-color:var(--lv-blue) }
+.lv-math { margin:.95rem 0 .45rem; border-top:1px solid #c8d8d2; padding-top:.85rem; font:500 1.15rem/1.1 var(--serif); color:#2f5653 }
+#levels #level-summary { margin-top:.4rem; font-size:.89rem }
+#level-curve { display:block; width:100%; background:var(--lv-blue); color:#bfd5d8; border-radius:9px; font:500 13px/1 var(--sans) }
+#level-curve text { fill:currentColor }
+#level-curve .lv-axis { fill:#edf9f7; font-weight:600 }
+.lv-legend { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .8rem; margin:.85rem 0; font-size:.88rem; color:#3e565c }
+.lv-legend span { display:inline-flex; align-items:center; gap:.32rem }
+.lv-legend span::before { content:""; width:.85rem; height:.85rem; background:var(--tile); border:1px solid var(--edge); border-radius:3px }
+.lv-fixed { --tile:#eef2f3; --edge:#dfe6e9; --digit:#536971 }
+.lv-control { --tile:#ffe4c5; --edge:#ecb87c; --digit:#703d03 }
+.lv-free { --tile:#d6f3eb; --edge:#36938a; --digit:#07584d }
+#level-free { margin-left:auto; color:var(--ink); font-weight:570 }
+#level-bits { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(.25rem,.8vw,.5rem) }
+#level-bits span,#levels #level-bits button {
+  min-height:44px; padding:0; border-radius:6px; display:grid; place-items:center;
+  font:600 1.08rem/1.1 Consolas,monospace; color:var(--digit); background:var(--tile); border:1px solid var(--edge);
+}
+#levels #level-bits button:hover { border:2px solid var(--lv-active) }
+#levels #level-bits button[aria-pressed=true] { color:#fff; background:var(--lv-active); border-color:var(--lv-active) }
+.lv-navigate,#levels #level-fallback { font-size:.92rem; color:var(--muted); margin-top:1rem }
+#levels #level-alternate { border:0; color:var(--link); text-decoration:underline; padding:.3rem 0; min-height:32px; font-size:.9rem }
+.lv-step { flex-wrap:nowrap; font-size:.9rem; font-weight:550; color:var(--ink) }
+#levels .lv-step button { font-size:1.2rem; min-width:42px; padding:.32rem }
+#level-rank { min-width:7ch; text-align:center }
+#level-interval {
+  margin:1.1rem 0 .9rem; display:flex; justify-content:center; align-items:center; gap:1.15rem;
+  padding:1rem .5rem; border-radius:7px; background:#f0f5f4; font:500 1.55rem/1.15 var(--serif);
+}
+.lv-fraction { display:grid; font-size:1.2rem; text-align:center; font-variant-numeric:tabular-nums }
+.lv-fraction>span:first-child { border-bottom:1px solid; padding:.05rem .3rem .18rem }
+.lv-fraction>span:last-child { padding-top:.18rem }
+.lv-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@media(max-width:740px) {
+  .lv-pair { grid-template-columns:minmax(0,1fr) }
+  #level-curve { max-width:415px; justify-self:center }
+  .lv-navigate { justify-content:center }
+}
+@media(max-width:640px) {
+  #level-bits { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .lv-row { font-size:.91rem }
+  #level-free { margin-left:0 }
+  #level-interval { gap:clamp(.3rem,2vw,.8rem); padding:.85rem .15rem; font-size:clamp(1.1rem,4.4vw,1.35rem) }
+  .lv-fraction { font-size:clamp(.84rem,3.8vw,1.15rem) }
+  .lv-fraction>span:first-child { padding-inline:.05rem }
+}
+@media(max-width:375px) {
+  .lv-legend { gap:.45rem; font-size:.82rem }
+  #levels .lv-top,#levels .lv-bottom { padding:.8rem }
+}

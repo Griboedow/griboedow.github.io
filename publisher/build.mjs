@@ -6,6 +6,7 @@ import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sanitizeHtml from 'sanitize-html';
+import { addSpectrum } from './spectrum.mjs';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
 import { createFeaturedImages, readSource } from './featured.mjs';
@@ -52,16 +53,21 @@ async function publishSpectrum(project) {
   project.attachments = new Map([[path, url]]);
   project.articleUrl = project.entries.get('docs/README.md').url;
   const descriptions = {
-    'README.md': 'Can a stable circuit’s response jump from dimension 2 to 2.5 on a Cantor set of frequency ratios?',
+    'README.md': 'One fixed input produces every response dimension from 2 to 2.5 as the second clock changes.',
     'README.ru.md': 'Как построить сигнал, при котором размерность отклика системы Чуа возрастает с 2 до 2,5 на канторовом множестве отношений частот.',
-    'docs/README.md': 'A forced Chua system with exceptional frequency ratios on a Cantor set. Read the construction, dimension bounds and proofs in seven chapters.',
+    'docs/README.md': 'A single forced Chua circuit realizes a continuum of sharp Cantor levels. Twelve chapters on spectrum construction, switching and observation times.',
     'docs/01-system.md': 'Two clocks drive a stable Chua circuit. We derive the steady solution and explain when the phase image equals the trajectory closure.',
     'docs/02-cantor.md': 'An explicit input makes the response dimension equal to 5/2 on a Cantor set and 2 at all other irrational frequency ratios.',
     'docs/03-bound.md': 'Fourier estimates bound the Hausdorff and packing dimensions of the frequency ratios that can produce a large response dimension.',
     'docs/04-random.md': 'A single Fourier series realizes a prescribed response dimension simultaneously on an entire compact set of exceptional frequency ratios.',
     'docs/05-crossover.md': 'How fine a resolution and how long an observation distinguish an exceptional frequency ratio from a nearby one?',
     'docs/06-audit.md': 'Two published Chua examples have exact dimension two. We explain why fitting five scales can still give a slope close to 2.51.',
-    'docs/07-references.md': 'Related work on almost periodic trajectories, exceptional frequency ratios and dimension distortion, with the references for all seven chapters.',
+    'docs/08-compact.md': 'Optimize a dimension guarantee on an arbitrary compact set. Two Cantor sets with the same Hausdorff and packing dimensions give different answers.',
+    'docs/09-spectrum.md': 'Choose a response dimension and explore frequency intervals giving this level in one fixed Chua circuit. A proof shows how all sharp Cantor levels coexist.',
+    'docs/10-explicit.md': 'A deterministic algorithm selects the Fourier coefficients for one Cantor set or a full spectrum. It can extend prescribed finite experiments.',
+    'docs/11-switching.md': 'An explicit input preserves the dimension jump from 2 to 2.5 through four transverse crossings per cycle in the nonlinear Chua circuit.',
+    'docs/12-observation.md': 'Distance to the Cantor set gives a joint covering law. Continued fractions of the frequency ratio control the time needed to fill a steady response.',
+    'docs/07-references.md': 'Related work on almost periodic trajectories, exceptional frequency ratios and dimension distortion, with references for the initial constructions.',
   };
   for (const [path, description] of Object.entries(descriptions)) project.entries.get(path).description = description;
 }
@@ -159,6 +165,7 @@ try {
     for (const entry of p.entries.values()) {
       const {path,title,url} = entry;
       let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
+      if (p.repo === 'chua-cantor-spectrum' && path === 'docs/09-spectrum.md') html = addSpectrum(html);
       if (localFigures && !entry.html) {
         html = await embedInverse(localFigures(html), path, p, cache);
         if (path === 'docs/chua-faq.md') html = questions(html);

@@ -171,9 +171,15 @@ const contents = spectrum + 'docs/README.html';
 const chapters = [...pages.keys()].filter(path => path.startsWith(spectrum) && /\/docs\/\d+-[^/]+\.html$/.test(path));
 const linksTo = (from, to) => from?.links.some(({value}) => new URL(value, from.url).href === site + to);
 if (!linksTo(home, contents) || !linksTo(home, spectrum + 'README.ru.html') ||
-    !linksTo(pages.get(spectrum), contents) || chapters.length < 7 ||
+    !linksTo(pages.get(spectrum), contents) || chapters.length < 12 ||
     chapters.some(path => !linksTo(pages.get(contents), path) || !linksTo(pages.get(path), contents))) {
   problems.add('Incomplete Chua frequency spectrum article navigation');
+}
+const spectrumPage = spectrum+'docs/09-spectrum.html';
+if (!linksTo(home, spectrumPage+'#levels') ||
+    !['levels','level-target','level-interval','level-depth','level-next','level-curve'].every(id=>pages.get(spectrumPage)?.ids.has(id)) ||
+    !files.has('spectrum.js') || !files.has('assets/spectrum.css')) {
+  problems.add('Missing spectrum reader or homepage shortcut');
 }
 const chaos = pages.get(chaosOverview);
 const audit = chaosOverview + 'docs/attraction-audit.html';
