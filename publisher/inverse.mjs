@@ -25,13 +25,35 @@ function verifyPairs(data, audit) {
 const tools = {'peak-knots':'diagrams.json',global:'index.json', 'global-width':'arcs.json', design:'index.json', genealogy:'graph.json', signal:null};
 
 export async function embedInverse(html, path, project, cache) {
-  const name = /^results\/chua-(design|genealogy|signal|global|global-width|peak-knots)\/README\.md$/.exec(path)?.[1];
+  const name = /^results\/chua-(design|genealogy|signal|global|global-width|peak-knots|torus)\/README\.md$/.exec(path)?.[1];
   if (!name) return html;
   let markup = '<div id="' + name + '"></div>';
   if(name==='global-width') markup=`<div id="global-width">
     <p id="windows">The <a href="../chua-global/SCAN.html">scan proof</a> covers 517 windows with certified widths and settings.</p>
     <p id="scan">For example, β = 14.31101908580433116096602669590494 gives <a href="../chua-quartet/README.html">four coexisting cycles</a> on the classical scan.</p>
   </div>`;
+  if (name==='torus') {
+    const inputs=['results/chua-torus-windows/windows.json','results/chua-torus-width/launches.json','results/chua-torus-diagrams/braids.json'];
+    await prefetchSourceFiles(cache,project,inputs);
+    const [windows,predictions,braids]=await Promise.all(inputs.map(async file=>
+      JSON.parse((await readSource(cache,project,file)).toString('utf8'))));
+    if(windows.length!==58 || braids.length!==58 ||
+       predictions.extra.map(r=>r.N).join(',')!=='47,48,62,63,75,101,201' ||
+       ![predictions.beta,predictions.lambda].every(v=>typeof v==='string' && v.length>=102))
+      throw Error('Incomplete Chua torus knot data');
+    for (const [i,r] of windows.entries()) {
+      const n=i+4, braid=braids[i];
+      if(r.N!==n || r.peaks!==5*n || !r.state_radius || braid.returns!==n ||
+         braid.knot!=='T('+Math.floor(n/2)+',-'+(n%2?n:n-1)+')' || braid.beta!==r.beta)
+        throw Error('Torus knot and window disagree at N='+n);
+    }
+    for (const r of predictions.extra) {
+      if(!r.section_radius || r.peaks!==5*r.N || r.x!==0) throw Error('Missing launch at N='+r.N);
+    }
+    const data={...predictions,windows};
+    markup='<div id="torus"><a href="../chua-torus-windows/README.html">Read the verified launch table</a></div>'+
+      '<script type="application/json" id="torus-data">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
+  }
   if (tools[name]) {
     const file = path.replace('README.md',tools[name]);
     const ranges=['results/chua-design/index.json','results/chua-global/scan.json'];
@@ -129,6 +151,13 @@ export async function embedInverse(html, path, project, cache) {
 
 // Cite the very same revision that supplied the page, including its data.
 const distributions = {
+  'torus-windows':['Chua torus knot settings and stability windows','windows.json','tail.json'],
+  'torus-width':['Chua torus knot width bounds and high-precision initial states','launches.json'],
+  'torus-diagrams':['Section orders for the Chua torus knots','braids.json'],
+  'torus-saddle':['Asymmetric Chua saddle and quadratic tangency','certificate.json','center.json'],
+  'torus-order':['Uniform order estimates for the Chua section','order.json'],
+  'torus-geometry':['Chua return geometry and sign of twist','disk.json','S08.json'],
+  'torus-coexistence':['Saddle and framing for infinitely many linked attracting Chua orbits','core.json'],
   global:['Global components of attracting cycles in Chua’s circuit','index.json','aliases.json','comparison.json','extended.json','scan.json','tile.json','mass.json'],
   'peak-knots':['Exact knot diagrams of periodic Chua orbits','diagrams.json','classes.json','jones3.json'],
   quartet:['Verified four-cycle coexistence in Chua’s circuit','coexistence.json'],

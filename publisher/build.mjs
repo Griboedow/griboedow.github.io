@@ -86,7 +86,7 @@ function projectNav(project, view, catalogIds = '') {
   const origin = view === 'overview' ? '<span aria-current="page">Project overview</span>' : `<a href="${overview}">${name}</a>`;
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
   const quick = project.repo === 'chua-gpu-atlas' ?
-    `<a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-global/README.html#global">Compare layers</a><a href="${overview}results/chua-global-width/README.html#global-width">Widths</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
+    `<a href="${overview}results/chua-torus/README.html#torus">Choose a knot</a><a href="${overview}results/chua-design/README.html#design">Find an orbit</a><a href="${overview}results/chua-global/README.html#global">Compare layers</a><a href="${overview}results/chua-global-width/README.html#global-width">Widths</a><a href="${overview}results/chua-signal/README.html#signal">Voltage CSV</a><a href="${overview}results/chua-genealogy/README.html#genealogy">Families</a><a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>`
     : project.repo === 'chaos-attractor-lab' ? `<a href="${overview}docs/frontier.html#viewer">Shape lab</a><a href="${overview}#explore">Atlas</a><a href="${overview}docs/atlas.html">Proofs</a><a href="${overview}docs/attraction-audit.html">Case audit</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
@@ -152,6 +152,18 @@ try {
   const chuaStudies = slug('Griboedow/chua-gpu-atlas').entries;
   const descriptions = {
     'global/README':'Compare any two of 541 Chua orbit records. See which orbits share a layer, what separates them, and how to check the proof.',
+    'torus/README':'Choose a torus knot for Chua’s circuit. Predict its stability window, peak count and genus, and get verified settings and initial states for both mirrors.',
+    'torus-coexistence/README':'A fixed Chua circuit can support infinitely many attracting periodic orbits with distinct knots and nonzero pairwise linking. Read the proof and dimension bounds.',
+    'torus-coexistence/SATELLITES':'How infinitely many attracting Chua orbits wind around a common saddle torus knot at a single parameter.',
+    'torus-coexistence/LOCALIZATION':'Localizing infinitely many sinks near a quadratic homoclinic tangency of the Chua return map.',
+    'torus-width/README':'Predict the stability width in beta from the genus of a Chua torus knot. Uniform bounds and a reproducible interval proof for every N from 47 onward.',
+    'torus-width/BASIN':'Construct a Chua circuit parameter and an initial box in the basin of a specified attracting torus knot by interval shooting.',
+    'torus-windows/README':'Find both stability endpoints, decimal settings and verified initial conditions for Chua torus knots with 20 to 305 voltage peaks.',
+    'torus-saddle/README':'Verify a quadratic homoclinic tangency of the asymmetric periodic orbit in the classical three-segment Chua circuit.',
+    'torus-order/README':'Certified section order bounds for arbitrarily long Chua periodic orbits and their torus knot diagrams.',
+    'torus-diagrams/README':'Derive the torus knot of a periodic Chua orbit from two crossing orders. Reproduce the braid reduction and polygon checks.',
+    'torus-geometry/README':'Prove the sign of the twist in a Poincaré section and reconstruct a braid of Chua orbits in physical space.',
+    'torus-twist/README':'Estimate writhe and Seifert circles for periodic orbits that spend many turns near a saddle.',
     'peak-knots/README':'Explore 541 Chua orbits, 118 knot types and their mirrors. Compare knot invariants and reconstruct exact diagrams in Regina.',
     'quartet/README':'Four stable periodic orbits coexist in Chua’s circuit. Two have five voltage peaks and two have 38. Test the exact setting and its tolerance.',
     'global/SCAN':'Find exact decimal settings, tolerance bounds, coexisting orbits and shared endpoints in 517 certified Chua stability windows.',

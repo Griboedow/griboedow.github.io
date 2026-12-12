@@ -1,0 +1,64 @@
+#torus{margin:1.75rem 0 2rem;border:1px solid #b6cfca;border-radius:14px;background:white;font:400 1rem/1.5 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;scroll-margin-top:.8rem;container-type:inline-size}
+#torus .tk-head,#torus .tk-result{padding:clamp(.7rem,2.4vw,1.35rem)}
+#torus .tk-head{padding-bottom:.25rem}
+#torus .tk-result{padding-top:.4rem}
+#torus [hidden]{display:none}
+#torus form{margin:0}
+#torus p{font:inherit;margin:.5rem 0}
+#torus button,#torus input:not([type=checkbox]){background:white;border:1px solid #85a9a2;border-radius:7px;min-height:44px;color:#143e42;font:600 1rem var(--sans);padding:.55rem .72rem;max-width:100%;min-width:0}
+#torus button{cursor:pointer;font-size:.925rem}
+#torus button:hover{background:#e2f6ef}
+#torus button[aria-pressed=true],#torus button[type=submit]{background:#12655e;border-color:#12655e;color:white}
+#torus button[type=submit]:hover{background:#0b4a45}
+#torus input:not([type=checkbox]){display:block;width:100%;margin-top:.22rem}
+#torus label{font-size:.9rem;font-weight:600;min-width:0}
+#torus .tk-demos,#torus .tk-actions,#torus .tk-options{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+#torus .tk-demos{margin-bottom:.8rem}
+#torus .tk-inputs{display:grid;grid-template-columns:1fr;align-items:end;gap:.55rem}
+#torus .tk-knot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;align-items:end;gap:.48rem}
+#torus .tk-options{margin-top:.32rem;gap:.1rem .95rem;align-items:start;justify-content:space-between}
+#torus .tk-options>label{display:flex;gap:.45rem;min-height:44px;align-items:center;cursor:pointer}
+#torus .tk-options input[type=checkbox]{margin:0;width:1.08rem;height:1.08rem;accent-color:#12655e}
+#torus .tk-options summary{font-size:.9rem;padding:.65rem 0}
+#torus .tk-find-g{display:flex;align-items:end;gap:.5rem;max-width:18rem;padding-bottom:.5rem}
+#torus .tk-check[open]{flex-basis:100%;min-width:0;font-size:.9rem}
+#torus .tk-find-beta{display:flex;align-items:end;gap:.5rem;margin-bottom:.5rem}
+#torus .tk-find-beta label{flex:1}
+#torus .tk-answer:not(:empty){border-radius:7px;background:#edf5f5;padding:.75rem;margin:.5rem 0}
+#torus .tk-answer code{display:block;user-select:all;white-space:pre-wrap;margin:.5rem 0}
+#torus .tk-board{border-radius:11px;background:radial-gradient(ellipse at 38% 30%,#194855 0,#0a2b36 49%,#09232f 100%);color:#f3fffb;overflow:hidden}
+#torus .tk-scene{display:block;width:100%;height:auto;aspect-ratio:100/79;cursor:grab;touch-action:none}
+#torus .tk-scene:active{cursor:grabbing}
+#torus .tk-scene:focus-visible{outline-offset:-4px}
+#torus .tk-camera{display:flex;align-items:center;justify-content:center;gap:.3rem;flex-wrap:wrap;padding:0 .4rem .55rem;color:#c5e1df;font-size:.8rem}
+#torus .tk-camera button{color:#f3fffb;background:transparent;border-color:transparent;font-size:.81rem;padding:.45rem;text-decoration:underline;text-underline-offset:.2em}
+#torus .tk-camera button:hover{background:#214854}
+#torus .tk-stats{padding:1rem 1.1rem 1.15rem;border-top:1px solid #375760}
+#torus .tk-title{font:500 clamp(1.7rem,6.1cqw,2.4rem)/1.08 var(--serif);letter-spacing:-.03em;color:white}
+#torus .tk-info{font-size:.87rem;color:#a6e7d4;margin:.4rem 0 .85rem}
+#torus .tk-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+#torus .tk-metrics span{display:block;font-size:.79rem;color:#c6e0e0}
+#torus .tk-metrics b{display:block;font-size:1.08rem;font-weight:600}
+#torus .tk-caption{color:#506967;font-size:.85rem}
+#torus .tk-actions{gap:.65rem 1rem;margin-top:.85rem}
+#torus .tk-export{margin:.75rem 0 1.05rem}
+#torus .tk-width{background:#e6f4f0;border-left:4px solid #187569;padding:.75rem 1rem;border-radius:3px}
+#torus .tk-data strong{display:block;color:#154847;font-size:1.06rem;font-weight:700}
+#torus .tk-data code{display:block;font:.91rem/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:transparent;padding:0;white-space:pre-wrap;user-select:all;color:#163d46}
+#torus .tk-width code{margin-top:.35rem}
+#torus .tk-data details{border-top:1px solid #c7d9d5;font:inherit;min-width:0}
+#torus summary{cursor:pointer;font-weight:600;color:#13595a;min-height:44px;padding:.74rem 0}
+#torus details[open]{padding-bottom:.7rem}
+#torus .tk-launch,#torus div.tk-prediction,#torus div.tk-cli{padding:1rem 0}
+#torus .tk-cli code,#torus .tk-line{margin:.38rem 0;padding:.5rem .75rem;background:#f1f5f6;border-radius:5px}
+#torus .tk-line span{display:block;font-size:.86rem;color:#456464;font-weight:600}
+#torus .tk-error,#torus .tk-alert{color:#893e11;font-size:.93rem}
+#torus .tk-error{padding:.75rem;background:#fff2e4}
+@container (min-width:600px){
+  #torus .tk-inputs{grid-template-columns:1fr 2fr;gap:1.25rem}
+  #torus .tk-options{justify-content:start;gap:1.3rem}
+  #torus .tk-board{display:grid;grid-template-columns:55% minmax(0,1fr);align-items:center;gap:0}
+  #torus .tk-stats{border:0;padding:1.25rem 1rem 1.25rem .4rem}
+  #torus .tk-metrics{gap:1.1rem .75rem}
+  #torus .tk-launch .tk-line{display:grid;grid-template-columns:1.2rem minmax(0,1fr);align-items:baseline}
+}

@@ -170,6 +170,10 @@ function start(host,rows) {
       shown=0
       status.textContent=matches.length ? matches.length+' matching record'+(matches.length===1?'':'s')+' of '+rows.length :
         'No indexed record meets these conditions. This does not exclude other orbits.'
+      if(Number(p.peaks)>=20 && Number(p.peaks)%5===0 && Number(p.peaks)<=5e9) {
+        const more=node(status,'div','','d-fine')
+        node(more,'a','Choose the torus knot with '+p.peaks+' peaks').href='../chua-torus/README.html?N='+(Number(p.peaks)/5)+'#torus'
+      }
       if(Number(p.peaks)>=135 && Number(p.peaks)%5===0) {
         const n=Number(p.peaks)/5
         const period=n%2&&n>=55?n:2*n
