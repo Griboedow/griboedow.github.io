@@ -54,6 +54,17 @@ export async function chuaOverview(readme, project, output, cache, figures) {
         <label><span>Orbit</span> <select id="orbit-select">${options}</select></label>
         <div class="orbit-choices">${presets}</div>
       </div>
+      <details id="lookup">
+        <summary>Find an orbit by peak count, symmetry or knot</summary>
+        <div class="find-controls">
+          <label>Peaks <input id="filter-peaks" type="number" step="1" min="1" inputmode="numeric" placeholder="Any"></label>
+          <label>Symmetry <select id="filter-symmetry"><option value="">All</option><option value="yes">Half-period</option><option value="no">Asymmetric</option></select></label>
+          <label>Knot <select id="filter-knot"><option value="">All</option>${[...new Set(cards.map(c=>c.knot))].map(k=>`<option>${escape(k)}</option>`).join('')}</select></label>
+          <button type="button" id="clear-filters">Reset</button>
+        </div>
+        <div class="selection" id="found" aria-live="polite"></div>
+        <a href="${root}results/chua-peak-search/README.html">Search beyond the 34 illustrated examples</a>
+      </details>
       <div class="scope-main">
         <div class="projection">
           <canvas id="space-curve" tabindex="0" role="img" aria-label="Three-dimensional orbit. Drag or use arrow keys to rotate.">Projection of one full period of the orbit.</canvas>
@@ -91,7 +102,21 @@ export async function chuaOverview(readme, project, output, cache, figures) {
         <div class="estimate"><span id="estimate-label">Predicted β</span><strong id="estimate"></strong></div>
         <div id="validation"></div>
       </div>
-      <details>
+      <details id="sensitivity">
+        <summary>Try my own parameter change</summary>
+        <p>Enter small changes from α = 9, m₀ = −8/7 and m₁ = −5/7 with γ = 0. This separate estimate uses the local derivatives at the starting orbit. It can miss a narrow window.</p>
+        <div class="find-controls">
+          <label>Δα <input id="da" type="number" step="any" value="0.006"></label>
+          <label>Δm₀ <input id="dm" type="number" step="any" value="-0.00035"></label>
+          <label>Δm₁ <input id="dn" type="number" step="any" value="0.00027"></label>
+        </div>
+        <p id="linear" aria-live="polite"></p>
+        <div id="custom-test">
+          <a href="${root}results/chua-layer-forecast/README.html#start-with-integer-input-only">Generate the base orbits</a>, then run this independent higher-order check from the same directory.
+          <pre id="forecast-command"></pre>
+        </div>
+      </details>
+      <details id="precision">
         <summary>Full precision and method</summary>
         <p>Start at α = 9, m₀ = −8/7, m₁ = −5/7 and γ = 0. The full test adds (0.006, −0.00035, 0.00027) to (α, m₀, m₁). A marker fixes one multiplier of the signed half return for a symmetric orbit or the full return otherwise. The radius ρ measures attraction over a full period.</p>
         <div id="compare"></div>
@@ -105,8 +130,10 @@ export async function chuaOverview(readme, project, output, cache, figures) {
   </section>`;
   const start = /<p><a href="[^"]*#explore">[^<]*<\/a>[^<]*<a [^\n]*?<\/p>/;
   const gallery = /<h2 id="reading-the-atlas">[\s\S]*?<\/h2>\s*<p>[\s\S]*?<\/p>/;
-  const links = `<nav class="lab-links" aria-label="Read the study"><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">Derivation and proof</a><a href="${root}research/chua_layer_atlas/BRANCH.html">Why a forecast stops</a><a href="#reproducibility">Run the code</a><a href="#reading-the-atlas">Numerical atlas</a></nav>`;
-  const article = readme.replace(start, () => links + tour).replace(gallery, intro => intro + figures);
+  const links = `<nav class="lab-links" aria-label="Read the study"><a class="sim-cta" href="${root}docs/chua-simulator.html">Simulate my circuit</a><a href="#a-test-with-85-peaks">Worked example</a><a href="${root}docs/chua-layer-forecast.html">How it works</a><a href="${root}research/chua_layer_atlas/BRANCH.html">Why a forecast stops</a><a href="#reproducibility">Run the code</a></nav>`;
+  // The cover links to a live version of the same orbit on GitHub.
+  const cover = /<p><a href="[^"]*orbit=A04[^"]*"><img [^>]+><\/a><\/p>/;
+  const article = readme.replace(cover, '').replace(start, () => links + tour).replace(gallery, intro => intro + figures);
   if (!article.includes(tour) || !article.includes(figures)) throw new Error('Missing Chua tour or atlas placement in README');
   return article;
 }

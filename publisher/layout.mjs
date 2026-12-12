@@ -22,9 +22,14 @@ export function documentUrl(repo, path) {
 }
 
 export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, projectOverview = false }) {
-  const fullTitle = title + ' · Nikolai Kochkin';
+  const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
+    : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
+    : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';
+  const fullTitle = title + topic + ' · Nikolai Kochkin';
   const chua = repo === 'chua-gpu-atlas';
-  if (chua && !image && (projectOverview || url.includes('chua-layer-forecast'))) {
+  const simulator = chua && url.endsWith('/chua-simulator.html');
+  const faq = chua && url.endsWith('/chua-faq.html');
+  if (chua && !image && (projectOverview || simulator || faq || url.includes('chua-layer-forecast'))) {
     image = '/assets/chua-periodic-orbit-layers.webp';
   }
   const metadata = chua && index ? {
@@ -34,6 +39,11 @@ export function layout({ title, description, url, body, math = false, type = 'we
     author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
     isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
     about:{ '@type':'Thing', name:'Chua’s circuit' },
+    ...(simulator && { mainEntity: {
+      '@type':'WebApplication', name:'Chua’s circuit simulator',
+      url:site + url, applicationCategory:'EducationalApplication', operatingSystem:'Any',
+      browserRequirements:'JavaScript and Web Workers', isAccessibleForFree:true
+    } }),
     ...(projectOverview && { hasPart:{ '@type':'SoftwareSourceCode', name:names[repo], codeRepository:'https://github.com/Griboedow/' + repo } }),
   } : null;
   return `<!doctype html>
@@ -47,6 +57,7 @@ ${index ? '<link rel="canonical" href="' + site + escape(url) + '">' : '<meta na
 ${image ? '<meta property="og:image" content="' + site + escape(image) + '">' : ''}
 ${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).replaceAll('<','\\u003c') + '</script>' : ''}
 <link rel="stylesheet" href="/assets/site.css">
+${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type="module" src="/chua-simulator.js"></script>' : ''}
 ${chua && projectOverview ? '<link rel="stylesheet" href="/assets/chua.css"><script defer src="/chua.js"></script>' : ''}
 ${url === '/' ? '<link rel="stylesheet" href="/assets/home-projects.css">' : ''}
 ${projectOverview ? '<link rel="stylesheet" href="/assets/project-figures.css"><script defer src="/legacy-catalog.js"></script>' : ''}
@@ -67,10 +78,11 @@ export function home(projects, illustrations) {
     const thumb = art ? `<img class="project-thumb" src="${escape(art.image)}" width="${art.width}" height="${art.height}" alt="${escape(art.alt)}" style="background-color:${escape(art.background)}">` : '';
     const label = art?.overviewSection?.label || art?.viewerLink;
     const destination = art?.overviewSection ? overview + '#' + art.overviewSection.fragment : art?.url;
+    const simulator = project.repo === 'chua-gpu-atlas' ? `<a class="project-shortcut" href="${overview}docs/chua-simulator.html">Simulate a circuit</a>` : '';
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
     return `<li>${thumb}<div class="project-body"><h3>${escape(project.title)}</h3><p class="project-description">${escape(project.cardDescription)}</p>
-      <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${shortcut}${study}</div></div></li>`;
+      <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${study}</div></div></li>`;
   }).join('');
   const body = `<div class="hero-wrap"><header class="hero frame home-hero">
     <div><p class="kicker">Nikolai Kochkin</p><h1>Mathematics<br><em>in motion</em></h1></div>

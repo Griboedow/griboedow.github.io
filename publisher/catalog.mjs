@@ -76,6 +76,7 @@ function groupFor(repo, entry) {
   const { path } = entry;
   if (entry.format === 'HTML report' || entry.format === 'HTML source') return 'supplements';
   if (['README.md', 'docs/README.md', 'docs/research-index.md', 'docs/research-guide.md'].includes(path)) return 'overview';
+  if (repo === 'chua-gpu-atlas' && ['docs/chua-simulator.md','docs/chua-faq.md'].includes(path)) return 'overview';
   if (path.startsWith('yarn/')) return 'yarn';
   if (path.startsWith('vehicles/')) return 'vehicles';
   if (repo === 'chua-gpu-atlas' && /^(docs\/chua-(layer-forecast|orbit-bounds|finite-census|word-prediction)\.md$|research\/chua_layer_atlas\/|results\/chua-layer-forecast\/)/.test(path)) return 'predictions';

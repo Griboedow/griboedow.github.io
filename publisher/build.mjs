@@ -1,3 +1,4 @@
+import { simulator, questions } from './simulator.mjs';
 import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,9 +50,11 @@ function projectNav(project, view, catalogIds = '') {
   const catalog = catalogUrl(project.repo);
   const origin = view === 'overview' ? '<span aria-current="page">Project overview</span>' : `<a href="${overview}">${name}</a>`;
   const directory = view === 'catalog' ? '<span aria-current="page">All studies</span>' : `<a href="${catalog}">All studies</a>`;
+  const quick = project.repo === 'chua-gpu-atlas' ?
+    `<a href="${overview}docs/chua-simulator.html">Simulator</a><a href="${overview}#explore">Orbit atlas</a><a href="${overview}docs/chua-faq.html">FAQ</a>` : '';
   const legacy = view === 'overview' ? ` data-legacy-catalog-fragments="${escape(catalogIds)}" data-catalog-url="${catalog}"` : '';
   return `<nav class="crumbs project-nav" aria-label="Project navigation"${legacy}>${origin}
-    <span aria-hidden="true">/</span>${directory}</nav>`;
+    <span aria-hidden="true">/</span>${directory}${quick}</nav>`;
 }
 
 function legacyReadme(project) {
@@ -127,6 +130,8 @@ try {
       let html = entry.html ?? renderMarkdown(p.documents.get(path), {repo:p.repo, path, sha:p.sha, resolveArchiveLink:p.resolveArchiveLink, ...context});
       if (localFigures && !entry.html) {
         html = localFigures(html);
+        if (path === 'docs/chua-faq.md') html = questions(html);
+        if (path === 'docs/chua-simulator.md') html = simulator(html);
         if (path === 'docs/chua-layer-cards.md') html = linkCards(html, projectUrl(p.repo));
       }
       const encoded = path.split('/').map(encodeURIComponent).join('/');

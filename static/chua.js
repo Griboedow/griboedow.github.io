@@ -238,7 +238,7 @@ function changeCard() {
   text('open-card','View ' + card.id + ' in the atlas');
   phase.value = 0;
   [yaw,pitch] = defaults;
-  updatePrediction(); redraw();
+  updatePrediction(); filterOrbits(); sensitivity(); redraw();
 }
 function install(data) {
   samples = data;
@@ -291,3 +291,44 @@ fetch('/assets/chua-orbits.json').then(response => {
   loading.textContent = 'Could not load the interactive plots. The illustrated cards and the worked example below are still available.';
   console.error(error);
 });
+
+function filterOrbits() {
+  const count = element('filter-peaks');
+  const symmetry = element('filter-symmetry').value;
+  const knot = element('filter-knot').value;
+  const found=element('found');
+  const matches = cards.filter(c => (!count.value || c.peaks === count.valueAsNumber)
+    && (!symmetry || c.symmetric === (symmetry==='yes')) && (!knot || c.knot===knot));
+  found.replaceChildren(...matches.map(c=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=c.id+' · '+c.peaks;
+    button.title=c.knot;
+    button.setAttribute('aria-pressed',select.value===c.id);
+    button.onclick=()=>{select.value=c.id;changeCard();element('lookup').open=false;select.focus();};
+    return button;
+  }));
+  if (!matches.length) found.textContent='No matching card among these 34 orbits. Other orbits may exist.';
+}
+// argparse treats a negative exponent such as -1e-8 as an option.
+function offsetText(offset) {
+  const [mantissa,exponent]=String(offset).split('e-');
+  if (!exponent) return String(offset);
+  return (offset<0?'-':'')+'0.'+'0'.repeat(Number(exponent)-1)+mantissa.replace(/[-.]/g,'');
+}
+function sensitivity() {
+  const params=['da','dm','dn'].map(id=>element(id).valueAsNumber);
+  const beta=Number(card.beta)+params.reduce((total,x,i)=>total+x*card.slopes[i],0);
+  const valid=Number.isFinite(beta) && beta>0 && params[0]>-9;
+  element('custom-test').hidden=!valid;
+  text('linear',valid ? card.id+' · First-order β ≈ '+beta.toPrecision(16)+' · unchecked'
+    : 'Enter three small finite offsets giving positive α and β.');
+  if (valid) text('forecast-command','python accuracy.py /tmp/roots.json --id '+card.id+' --direction '+
+    params.map(offsetText).join(' '));
+}
+for (const id of ['filter-peaks','filter-knot','filter-symmetry']) element(id).oninput=filterOrbits;
+element('clear-filters').onclick=()=>{
+  for (const id of ['filter-peaks','filter-knot','filter-symmetry']) element(id).value='';
+  filterOrbits();
+};
+for(const id of ['da','dm','dn']) element(id).oninput=sensitivity;

@@ -172,6 +172,14 @@ if (!tour?.ids.has('explore') || !tour.ids.has('reference-orbits') || examples.s
     !files.has('assets/chua-orbits.json') || !home?.links.some(({value}) => value === chua + '#explore')) {
   problems.add('The Chua forecast must link to all 34 examples and be reachable from the homepage');
 }
+const lab = chua + 'docs/chua-simulator.html';
+const questions = chua + 'docs/chua-faq.html';
+if (!pages.get(lab)?.ids.has('simulate') || !pages.get(lab)?.ids.has('commands') ||
+    !pages.get(questions)?.ids.has('question-index') || !home.links.some(({value})=>value===lab) ||
+    !tour.ids.has('lookup') || !tour.ids.has('sensitivity') ||
+    !['integrator','equilibria','worker','simulator'].every(id=>files.has('chua-'+id+'.js'))) {
+  problems.add('The simulator, FAQ and orbit controls must be reachable and complete');
+}
 const front = await readFile(join(dist,fileAt(new URL(chua,site))), 'utf8');
 const schema = JSON.parse(front.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || '{}');
 if (schema.url !== site + chua || !schema.headline || !schema.description) {
