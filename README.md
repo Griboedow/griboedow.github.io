@@ -37,3 +37,23 @@ python -m http.server 8000 --directory dist
 ```
 
 Open `http://localhost:8000/`. Set `PYTHON` to select a particular interpreter and `SOURCE_CACHE` to reuse a Git object cache. The deployed revision list is available in [publication.json](https://griboedow.github.io/publication.json).
+
+## Visitor analytics
+
+The shared template supports **Umami Cloud Hobby**, a free, cookie-free counter for visitor estimates, individual studies, project popularity and referral sources. One registered website covers every project, including SETI on a Shoestring. The published configuration is visible in [analytics-status.json](https://griboedow.github.io/analytics-status.json); an empty website ID disables collection completely.
+
+**Initial activation requires the owner's real Umami website ID.** Register `griboedow.github.io` in an Umami account and put its public UUID in `publisher/analytics-config.json`. No API key, password or billing information belongs in this repository. A push to `main` builds and deploys the change. The account itself must be created by a person under Umami's terms. Until this step is completed, the integration is published but does not collect visits.
+
+See [the analytics guide](docs/analytics.md) for setup, dashboard filters, UTM links, privacy choices, plan limits and verification. The site's [privacy page](https://griboedow.github.io/privacy.html) describes what is collected and how to opt out.
+
+Run the integration tests locally:
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm run build
+npm run check
+```
+
+Browser tests intercept the analytics SDK and collector; they never send test visits to a real account. They also support an optional local copy of the real SDK for a contract check, as documented in the guide. CI runs the same tests and validates the generated pages before deployment.

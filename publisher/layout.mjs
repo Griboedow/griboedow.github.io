@@ -1,3 +1,5 @@
+import { analyticsScript } from './analytics.mjs';
+
 export const site = 'https://griboedow.github.io';
 
 export function escape(value) {
@@ -58,6 +60,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
   return `<!doctype html>
 <html lang="${language}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${escape(fullTitle)}</title>
 <meta name="description" content="${escape(description)}">
 ${index ? '<link rel="canonical" href="' + site + escape(url) + '">' : '<meta name="robots" content="noindex">'}
@@ -83,12 +86,13 @@ ${spectrum && url.endsWith('/docs/15-twins.html') ? '<link rel="stylesheet" href
 ${spectrum && url.endsWith('/docs/25-prediction.html') ? '<link rel="stylesheet" href="/assets/prediction.css"><script type="module" src="/prediction.js"></script>' : ''}
 ${spectrum && url.endsWith('/docs/09-spectrum.html') ? '<link rel="stylesheet" href="/assets/spectrum.css"><script type="module" src="/spectrum.js"></script>' : ''}
 ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}
+${analyticsScript({ url, repo, index })}
 </head><body${spectrum ? ' class="spectrum-study"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="frame"><a href="/" class="brand"><span class="brand-mark" aria-hidden="true">∿</span>Research notes</a>
 <nav aria-label="Main">${url === '/' ? '' : '<a href="/#projects">Projects</a>'}<a href="https://github.com/Griboedow${repo ? '/' + escape(repo) : ''}">GitHub</a></nav></div></header>
 <main id="main">${body}</main>
-<footer class="foot"><div class="frame"><span>Nikolai Kochkin · Research notes</span><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
+<footer class="foot"><div class="frame"><span>Nikolai Kochkin · Research notes</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
 </body></html>\n`;
 }
 

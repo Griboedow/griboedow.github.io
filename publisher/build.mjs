@@ -1,4 +1,6 @@
 import { addPrediction } from './prediction.mjs';
+import { getAnalyticsConfig } from './analytics.mjs';
+import { privacyBody } from './privacy.mjs';
 import { addHidden } from './hidden.mjs';
 import { addObservationTest } from './observations.mjs';
 import { addFrontier, addLoopTest } from './frontier.mjs';
@@ -23,6 +25,7 @@ import { renderCatalog, catalogSupplements } from './catalog.mjs';
 import { layout, home, names, site, escape, documentUrl, projectUrl, catalogUrl } from './layout.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const analytics = getAnalyticsConfig();
 const cache = resolve(process.env.SOURCE_CACHE || join(root, '.cache'));
 const projects = await loadSources(cache);
 const output = await mkdtemp(join(root, '.build-'));
@@ -275,17 +278,20 @@ try {
     }
   }
   await page('/',home(projects,illustrations));
+  await page('/privacy.html',layout({title:'Privacy and visitor analytics',description:'What the research site measures and how to opt out of visitor analytics.',url:'/privacy.html',body:privacyBody(analytics)}));
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     [...urls].sort().map(url=>'  <url><loc>' + site + escape(url) + '</loc></url>').join('\n') + '\n</urlset>\n';
   await writeFile(join(output,'sitemap.xml'),sitemap);
   await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\n\nSitemap: ' + site + '/sitemap.xml\n');
   const revision = {publisher:process.env.GITHUB_SHA || 'local',sources:Object.fromEntries(projects.map(p=>[p.repo,p.sha]))};
   await writeFile(join(output,'publication.json'), JSON.stringify(revision,null,2) + '\n');
+  await writeFile(join(output,'analytics-status.json'), JSON.stringify(analytics,null,2) + '\n');
   await writeFile(join(output,'404.html'),layout({title:'Page not found',description:'Find a research project in the catalog.',url:'/404.html',index:false,body:'<section class="frame missing"><h1>Page not found</h1><a href="/#projects">Browse the research projects</a></section>'}));
   await rm(join(root,'dist'), {recursive:true,force:true});
   await rename(output,join(root,'dist'));
   console.log(projects.map(p=>p.title + ': ' + (p.entries.size - p.supplements.length) + ' Markdown pages, ' + p.supplements.length + ' HTML reports').join('\n'));
   console.log(urls.size + ' URLs in sitemap.');
+  console.log(analytics.enabled ? 'Umami analytics configured for the production origin.' : 'Umami analytics disabled: no website ID configured.');
 } catch (error) {
   await rm(output,{recursive:true,force:true});
   throw error;
