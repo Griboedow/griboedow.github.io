@@ -7,7 +7,7 @@ import { addFrontier, addLoopTest } from './frontier.mjs';
 import { auditIndex } from './portrait-evidence.mjs';
 import { embedInverse, dataDescription } from './inverse.mjs';
 import { simulator, questions } from './simulator.mjs';
-import { cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sanitizeHtml from 'sanitize-html';
@@ -15,14 +15,14 @@ import { addTwins } from './twins.mjs';
 import { addSpectrum } from './spectrum.mjs';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
-import { createFeaturedImages, readSource } from './featured.mjs';
+import { createFeaturedImages, createThumbnail, featured, readSource } from './featured.mjs';
 import { addAtlas, addCubeDemo } from './atlas.mjs';
 import { withProjectFigures } from './project-figures.mjs';
 import { chuaFigures, linkCards } from './chua.mjs';
 import { loadSupplements } from './supplements.mjs';
 import { createArchiveLinkResolver } from './archive-links.mjs';
 import { renderCatalog, catalogSupplements } from './catalog.mjs';
-import { layout, home, names, site, escape, documentUrl, projectUrl, catalogUrl } from './layout.mjs';
+import { layout, home, names, site, escape, documentUrl, projectUrl, catalogUrl, chaosBrand, setSiteBrand } from './layout.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const analytics = getAnalyticsConfig();
@@ -218,6 +218,16 @@ try {
     chuaStudies.get('results/chua-'+path+'.md').description=description;
   }
   const illustrations = await createFeaturedImages(projects, output, cache);
+  const mark = featured.find(item => item.repo === 'chaos-attractor-lab');
+  const markProject = slug('griboedow/chaos-attractor-lab');
+  if (mark && markProject) {
+    const raster = join(output, 'assets', 'chaos-brand-source.webp');
+    await createThumbnail(markProject, mark.sourceImage, raster, cache, 64);
+    const icon = chaosBrand('data:image/webp;base64,' + (await readFile(raster)).toString('base64'));
+    setSiteBrand(icon);
+    await writeFile(join(output, 'assets', 'chaos-brand.svg'), icon);
+    await rm(raster);
+  }
   const context = {resolvePage, resolveAttachment, pathType, repoSha:name=>slug(name)?.sha, distDirectory:output};
   for (const p of projects) {
     const reports = await loadSupplements(p, cache, p.supplements, context);

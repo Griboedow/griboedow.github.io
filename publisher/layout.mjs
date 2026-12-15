@@ -3,9 +3,12 @@ import { analyticsScript } from './analytics.mjs';
 
 export const site = 'https://griboedow.github.io';
 const siteName = 'Nikolay Kochkin’s Personal Projects';
-const orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.url), 'utf8').trim();
-const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
-const brandMark = orbit.replace('<svg ', '<svg class="brand-mark" width="32" height="32" aria-hidden="true" focusable="false" ');
+let orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.url), 'utf8').trim();
+export function setSiteBrand(svg) { orbit = svg; }
+export function chaosBrand(portrait) {
+  // Reveal the original lab portrait through a brightness matte, not a tracing.
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><desc>Two-ring orbit density from Chaos Attractor Lab, cyclic-13745.</desc><filter id="orbit-matte" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.25 0 0 0 0  0 1.18 0 0 0  0 0 1.05 0 0  0 2 4 0 -.49"/></filter><image width="64" height="64" href="' + portrait + '" filter="url(#orbit-matte)"/></svg>';
+}
 
 export function escape(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -31,6 +34,8 @@ export function documentUrl(repo, path) {
 }
 
 export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, dataset, projectOverview = false }) {
+  const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
+  const brandMark = orbit.replace('<svg ', '<svg class="brand-mark" style="background:transparent;flex:none" width="32" height="32" aria-hidden="true" focusable="false" ');
   const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
     : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
     : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';
@@ -114,15 +119,14 @@ export function home(projects, illustrations) {
     const shortcut = label ? `<a class="project-shortcut" href="${escape(destination)}">${escape(label)}</a>` : '';
     const study = art?.studyLabel ? `<a class="project-shortcut" href="${escape(art.url)}">${escape(art.studyLabel)}</a>` : '';
     const article = project.articleUrl ? `<a class="project-shortcut" href="${overview}docs/09-spectrum.html#levels">Explore levels</a><a class="project-shortcut" href="${overview}docs/15-twins.html#phase-twins">Phase twins</a><a class="project-shortcut" href="${overview}docs/25-prediction.html#prediction-rate">Prediction rate</a><a class="project-shortcut" href="${escape(project.articleUrl)}">Full article</a>` : '';
-    return `<li>${thumb}<div class="project-body"><h3>${escape(project.title)}</h3><p class="project-description">${escape(project.cardDescription)}</p>
+    return `<li>${thumb}<div class="project-body"><h2>${escape(project.title)}</h2><p class="project-description">${escape(project.cardDescription)}</p>
       <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${article}${study}</div></div></li>`;
   }).join('');
-  const body = `<div class="hero-wrap"><header class="hero frame home-hero">
-    <div><h1>Mathematics<br><em>in motion</em></h1></div>
+  const body = `<div class="hero-wrap"><section class="frame home-intro" aria-label="About this site">
     <div class="hero-copy"><p class="intro">I keep notes here on things I’ve tinkered with, so someone asking the same questions can find them through a Google search.</p>
     <p class="intro">I do this for fun. I’d love to spot a pattern nobody’s seen before or try an experiment nobody’s run. If any of this helps you or gives you an idea of your own, I’ll be glad.</p>
     <p class="intro">Take the results with a grain of salt. I did most of this work with Codex, using the most capable model I had access to at the time. Please double-check anything you build on.</p></div>
-    </header></div>
-    <nav class="project-choices frame" id="projects" aria-labelledby="projects-heading"><h2 id="projects-heading">Projects</h2><ul>${cards}</ul></nav>`;
+    </section></div>
+    <nav class="project-choices frame" id="projects" aria-labelledby="projects-heading"><h1 id="projects-heading">Projects</h1><ul>${cards}</ul></nav>`;
   return layout({title:siteName,description:'Nikolai Kochkin’s personal research notes on chaotic attractors, Chua’s circuit, 3D-printed mechanisms and the search for extraterrestrial technology.',url:'/',image:illustrations[0]?.image,body});
 }
