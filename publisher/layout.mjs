@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { analyticsScript } from './analytics.mjs';
 
 export const site = 'https://griboedow.github.io';
-const siteName = 'Research & Projects';
-const orbit = readFileSync(new URL('../static/assets/research-orbit.svg', import.meta.url), 'utf8').trim();
+const siteName = 'Nikolay Kochkin’s Personal Projects';
+const orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.url), 'utf8').trim();
 const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
 const brandMark = orbit.replace('<svg ', '<svg class="brand-mark" width="32" height="32" aria-hidden="true" focusable="false" ');
 
@@ -34,7 +34,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
   const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
     : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
     : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';
-  const fullTitle = title + topic + ' · Nikolai Kochkin';
+  const fullTitle = url === '/' ? siteName : title + topic + ' · Nikolai Kochkin';
   const chaos = repo === 'chaos-attractor-lab';
   if (chaos && projectOverview && !image) image = '/assets/chaos-two-ring-orbit.webp';
   const chua = repo === 'chua-gpu-atlas';
