@@ -1,11 +1,22 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const out = new URL('../dist/', import.meta.url);
+async function verifyName(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const file = new URL(encodeURIComponent(entry.name) + (entry.isDirectory() ? '/' : ''), directory);
+    if (entry.isDirectory()) await verifyName(file);
+    else if (entry.isFile() && entry.name.endsWith('.html')) {
+      assert.doesNotMatch(await readFile(file, 'utf8'), /\bNikolay Kochkin\b/i, file.pathname);
+    }
+  }
+}
+await verifyName(out);
 const svg = await readFile(new URL('assets/chaos-brand.svg', out), 'utf8');
 const html = await readFile(new URL('index.html', out), 'utf8');
 assert.match(svg, /Case 45941/);
+assert.match(html, /<title>Nikolai Kochkin’s Personal Projects<\/title>/);
 assert.match(html, /<h1 id="projects-heading">Projects<\/h1>/);
 assert.doesNotMatch(html, /Mathematics<br><em>in motion/);
 const icon = html.match(/rel="icon" type="image\/svg\+xml" href="([^"]+)"/)?.[1];

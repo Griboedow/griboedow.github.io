@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { analyticsScript } from './analytics.mjs';
 
 export const site = 'https://griboedow.github.io';
-const siteName = 'Nikolay Kochkin’s Personal Projects';
+const siteName = 'Nikolai Kochkin’s Personal Projects';
 let orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.url), 'utf8').trim();
 export function setSiteBrand(svg) { orbit = svg; }
 export function chaosBrand(portrait) {
@@ -34,6 +34,11 @@ export function documentUrl(repo, path) {
 }
 
 export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, dataset, projectOverview = false }) {
+  // Some imported research pages carry a legacy spelling in visible bylines.
+  const preferred = value => String(value).replace(/\bNikolay Kochkin\b/g, 'Nikolai Kochkin');
+  title = preferred(title);
+  description = preferred(description);
+  body = preferred(body);
   const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
   const brandMark = orbit.replace('<svg ', '<svg class="brand-mark brand-mark--fan" width="38" height="38" aria-hidden="true" focusable="false" ');
   const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
