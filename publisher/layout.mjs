@@ -1,6 +1,8 @@
 import { analyticsScript } from './analytics.mjs';
 
 export const site = 'https://griboedow.github.io';
+const siteName = 'Research & Projects';
+const siteIcon = '/assets/research-orbit.svg';
 
 export function escape(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -47,7 +49,7 @@ export function layout({ title, description, url, body, math = false, type = 'we
     name:title, headline:title, description, url:site + url, inLanguage:language,
     ...(image && { image:site + image }),
     author:{ '@type':'Person', name:'Nikolai Kochkin', url:site + '/' },
-    isPartOf:{ '@type':'WebSite', name:'Research notes', url:site + '/' },
+    isPartOf:{ '@type':'WebSite', name:siteName, url:site + '/' },
     about:{ '@type':'Thing', name:chua || spectrum ? 'Chua’s circuit' : 'Attractors in dynamical systems' },
     ...(dataset && { mainEntity:{...dataset,url:site+url} }),
     ...(simulator && { mainEntity: {
@@ -65,9 +67,11 @@ export function layout({ title, description, url, body, math = false, type = 'we
 <meta name="description" content="${escape(description)}">
 ${index ? '<link rel="canonical" href="' + site + escape(url) + '">' : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}">
+<meta property="og:site_name" content="${escape(siteName)}">
 <meta property="og:type" content="${type}"><meta property="og:url" content="${site}${escape(url)}">
 ${image ? '<meta property="og:image" content="' + site + escape(image) + '">' : ''}
 ${metadata ? '<script type="application/ld+json">' + JSON.stringify(metadata).replaceAll('<','\\u003c') + '</script>' : ''}
+<link rel="icon" type="image/svg+xml" href="${siteIcon}">
 <link rel="stylesheet" href="/assets/site.css">
 ${inverse ? '<link rel="stylesheet" href="/assets/' + inverse + '.css"><script type="module" src="/chua-' + inverse + '.js"></script>' : ''}
 ${simulator ? '<link rel="stylesheet" href="/assets/simulator.css"><script type="module" src="/chua-simulator.js"></script>' : ''}
@@ -89,10 +93,10 @@ ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}
 ${analyticsScript({ url, repo, index })}
 </head><body${spectrum ? ' class="spectrum-study"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="frame"><a href="/" class="brand"><span class="brand-mark" aria-hidden="true">∿</span>Research notes</a>
+<header class="mast"><div class="frame"><a href="/" class="brand"><img class="brand-mark" src="${siteIcon}" width="32" height="32" alt="">${escape(siteName)}</a>
 <nav aria-label="Main">${url === '/' ? '' : '<a href="/#projects">Projects</a>'}<a href="https://github.com/Griboedow${repo ? '/' + escape(repo) : ''}">GitHub</a></nav></div></header>
 <main id="main">${body}</main>
-<footer class="foot"><div class="frame"><span>Nikolai Kochkin · Research notes</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
+<footer class="foot"><div class="frame"><span>Nikolai Kochkin · ${escape(siteName)}</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
 </body></html>\n`;
 }
 
@@ -117,5 +121,5 @@ export function home(projects, illustrations) {
     <p class="intro">Take the results with a grain of salt. I did most of this work with Codex, using the most capable model I had access to at the time. Please double-check anything you build on.</p></div>
     </header></div>
     <nav class="project-choices frame" id="projects" aria-labelledby="projects-heading"><h2 id="projects-heading">Projects</h2><ul>${cards}</ul></nav>`;
-  return layout({title:'Research on attractors, circuits, mechanics and SETI',description:'Nikolai Kochkin’s personal research notes on chaotic attractors, Chua’s circuit, 3D-printed mechanisms and the search for extraterrestrial technology.',url:'/',image:illustrations[0]?.image,body});
+  return layout({title:siteName,description:'Nikolai Kochkin’s personal research notes on chaotic attractors, Chua’s circuit, 3D-printed mechanisms and the search for extraterrestrial technology.',url:'/',image:illustrations[0]?.image,body});
 }
