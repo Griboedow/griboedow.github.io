@@ -118,7 +118,7 @@ export function home(projects, illustrations) {
       <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${article}${study}</div></div></li>`;
   }).join('');
   const body = `<div class="hero-wrap"><header class="hero frame home-hero">
-    <div><p class="kicker">Nikolai Kochkin</p><h1>Mathematics<br><em>in motion</em></h1></div>
+    <div><h1>Mathematics<br><em>in motion</em></h1></div>
     <div class="hero-copy"><p class="intro">I keep notes here on things I’ve tinkered with, so someone asking the same questions can find them through a Google search.</p>
     <p class="intro">I do this for fun. I’d love to spot a pattern nobody’s seen before or try an experiment nobody’s run. If any of this helps you or gives you an idea of your own, I’ll be glad.</p>
     <p class="intro">Take the results with a grain of salt. I did most of this work with Codex, using the most capable model I had access to at the time. Please double-check anything you build on.</p></div>
