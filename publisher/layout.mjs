@@ -7,7 +7,7 @@ let orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.
 export function setSiteBrand(svg) { orbit = svg; }
 export function chaosBrand(portrait) {
   // Reveal the original lab portrait through a brightness matte, not a tracing.
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><desc>Scalloped cavity fan from pulsed optical feedback, Chaos Attractor Lab, Case 45941.</desc><style>.orbit-tint{flood-color:#075d62}@media(prefers-color-scheme:dark){.orbit-tint{flood-color:#75e4c4}}</style><filter id="orbit-matte" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.5 -1 0 0 5.31" result="matte"/><feFlood class="orbit-tint" flood-color="#075d62" result="ink"/><feComposite in="ink" in2="matte" operator="in"/></filter><image x="0" y="1" width="64" height="62" href="' + portrait + '" filter="url(#orbit-matte)"/></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><desc>Scalloped cavity fan from pulsed optical feedback, Chaos Attractor Lab, Case 45941.</desc><style>.orbit-tint{flood-color:#075d62}@media(prefers-color-scheme:dark){.orbit-tint{flood-color:#75e4c4}}</style><filter id="orbit-matte" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.5 -1 0 0 5.31" result="matte"/><feComposite in="matte" in2="SourceAlpha" operator="in" result="clippedMatte"/><feFlood class="orbit-tint" flood-color="#075d62" result="ink"/><feComposite in="ink" in2="clippedMatte" operator="in"/></filter><image x="0" y="1" width="64" height="62" href="' + portrait + '" filter="url(#orbit-matte)"/></svg>';
 }
 
 export function escape(value) {
@@ -104,7 +104,7 @@ ${analyticsScript({ url, repo, index })}
 <header class="mast"><div class="frame"><a href="/" class="brand">${brandMark}${escape(siteName)}</a>
 <nav aria-label="Main">${url === '/' ? '' : '<a href="/#projects">Projects</a>'}<a href="https://github.com/Griboedow${repo ? '/' + escape(repo) : ''}">GitHub</a></nav></div></header>
 <main id="main">${body}</main>
-<footer class="foot"><div class="frame"><span>Nikolai Kochkin · ${escape(siteName)}</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
+<footer class="foot"><div class="frame"><span>Nikolai Kochkin · Personal Projects</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
 </body></html>\n`;
 }
 
@@ -122,7 +122,7 @@ export function home(projects, illustrations) {
     return `<li>${thumb}<div class="project-body"><h2>${escape(project.title)}</h2><p class="project-description">${escape(project.cardDescription)}</p>
       <div class="project-links"><a class="project-overview" href="${overview}" aria-label="${escape(project.title)} project overview">Project overview</a>${simulator}${shortcut}${article}${study}</div></div></li>`;
   }).join('');
-  const body = `<div class="hero-wrap"><section class="frame home-intro" aria-label="About this site">
+  const body = `<div class="hero-wrap home-attractor-backdrop"><section class="frame home-intro" aria-label="About this site">
     <div class="hero-copy"><p class="intro">I keep notes here on things I’ve tinkered with, so someone asking the same questions can find them through a Google search.</p>
     <p class="intro">I do this for fun. I’d love to spot a pattern nobody’s seen before or try an experiment nobody’s run. If any of this helps you or gives you an idea of your own, I’ll be glad.</p>
     <p class="intro">Take the results with a grain of salt. I did most of this work with Codex, using the most capable model I had access to at the time. Please double-check anything you build on.</p></div>
