@@ -10,7 +10,8 @@ export const names = {
   'chua-gpu-atlas': 'Chua GPU Atlas',
   'chaos-attractor-lab': 'Chaos Attractor Lab',
   'chua-cantor-spectrum': 'Chua Cantor Spectrum',
-  'math-models': 'Mathematical Models'
+  'math-models': 'Mathematical Models',
+  'seti-on-a-shoestring': 'SETI on a Shoestring'
 };
 
 export function projectUrl(repo) { return '/research/' + repo + '/'; }
@@ -112,5 +113,5 @@ export function home(projects, illustrations) {
     <p class="intro">Take the results with a grain of salt. I did most of this work with Codex, using the most capable model I had access to at the time. Please double-check anything you build on.</p></div>
     </header></div>
     <nav class="project-choices frame" id="projects" aria-labelledby="projects-heading"><h2 id="projects-heading">Projects</h2><ul>${cards}</ul></nav>`;
-  return layout({title:'Mathematical research on attractors, circuits and mechanics',description:'Nikolai Kochkin’s personal research notes on chaotic attractors, Chua’s circuit and the mechanics of 3D-printed designs.',url:'/',image:illustrations[0]?.image,body});
+  return layout({title:'Research on attractors, circuits, mechanics and SETI',description:'Nikolai Kochkin’s personal research notes on chaotic attractors, Chua’s circuit, 3D-printed mechanisms and the search for extraterrestrial technology.',url:'/',image:illustrations[0]?.image,body});
 }

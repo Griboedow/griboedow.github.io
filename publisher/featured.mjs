@@ -54,6 +54,16 @@ export const featured = [
     license: '/assets/models-yarn-clearance-LICENSE.txt',
     alt: 'Two CAD views show the same strand beneath the original and revised yarn-stand leaves.',
   },
+  {
+    repo: 'seti-on-a-shoestring',
+    path: 'ridges/findings.md',
+    studyLabel: 'Test a radio signal',
+    sourceImage: 'ridges/continuation.png',
+    // The aligned spectra in panel B include the three comparison directions.
+    crop: [0.594, 0.213, 0.946, 0.511],
+    image: '/assets/seti-radio-tracks.webp',
+    alt: 'A narrow radio line remains at the predicted frequency as the telescope alternates between stars.',
+  },
 ];
 
 const thumbnail = `

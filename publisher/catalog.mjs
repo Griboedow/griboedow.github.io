@@ -59,6 +59,11 @@ export function catalogSupplements(project, paths) {
 
 const groups = new Map([
   ['overview', 'Project overview'],
+  ['radio', 'Radio signals and interference'],
+  ['starlight', 'Transits, timing and optical spectra'],
+  ['thermal', 'Infrared light and stellar companions'],
+  ['plans', 'Predictions and test methods'],
+  ['archive', 'Earlier work outside the stellar search'],
   ['layer-theory', 'Global layers and growth'],
   ['knot-theory', 'Knots and links'],
   ['stability', 'Window widths and coexistence'],
@@ -98,6 +103,14 @@ function groupFor(repo, entry) {
   if (entry.format === 'HTML report' || entry.format === 'HTML source') return 'supplements';
   if (['README.md', 'docs/README.md', 'docs/research-index.md', 'docs/research-guide.md'].includes(path)) return 'overview';
   if (repo === 'chua-gpu-atlas' && ['docs/chua-simulator.md','docs/chua-faq.md'].includes(path)) return 'overview';
+  if (repo === 'seti-on-a-shoestring') {
+    if (['RESULTS.md', 'IDEAS.md', 'SKIPPED.md'].includes(path)) return 'overview';
+    if (/^(?:ARCHIVE\.md|(?:bursts|dynamics|infrared|lens|postcursors|radio|spherex|xy20)\/)/.test(path)) return 'archive';
+    if (/(?:\/|_)(?:protocol|plan|methods?|forecast|design|reproduction)\.md$/.test(path)) return 'plans';
+    if (/^(?:bank|carriers|eight|fastdrift|hydroxyl|multiplets|network|offcheck|offset|returns|revisit|ridges|southern|trace|velocities)\//.test(path)) return 'radio';
+    if (/^(?:absorption|binary|chemistry|chromosphere|colour|companions?|edge|energy|epoch|longwave|lowmass|magnetic|phase|photocentre|photosphere|radiance|redlight|reprocess|rim|ring|secondary|shortwave|switching|tides|twins|wings|wobble|zeeman)\//.test(path)) return 'thermal';
+    return 'starlight';
+  }
   if (path.startsWith('yarn/')) return 'yarn';
   if (path.startsWith('vehicles/')) return 'vehicles';
   if (repo === 'chua-gpu-atlas') {

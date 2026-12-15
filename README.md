@@ -1,12 +1,14 @@
-# Mathematical research notes
+# Research notes
 
 [Read the published studies](https://griboedow.github.io/).
 
-The research lives in [Chua GPU Atlas](https://github.com/Griboedow/chua-gpu-atlas), [Chaos Attractor Lab](https://github.com/Griboedow/chaos-attractor-lab), [Chua Cantor Spectrum](https://github.com/Griboedow/chua-cantor-spectrum) and [Mathematical Models](https://github.com/Griboedow/math-models). **Edit or add a report in its original project.** The publisher reads each project's `main` branch, records its commit and builds the article, figures, catalog and sitemap from those sources. A reader can follow the source link at the end of an article to the exact revision.
+The research lives in [Chua GPU Atlas](https://github.com/Griboedow/chua-gpu-atlas), [Chaos Attractor Lab](https://github.com/Griboedow/chaos-attractor-lab), [Chua Cantor Spectrum](https://github.com/Griboedow/chua-cantor-spectrum), [Mathematical Models](https://github.com/Griboedow/math-models) and [SETI on a Shoestring](https://github.com/Griboedow/seti-on-a-shoestring). **Edit or add a report in its original project.** The publisher reads each project's `main` branch, records its commit and builds the article, figures, catalog and sitemap from those sources. A reader can follow the source link at the end of an article to the exact revision.
 
 GitHub Actions checks the source revisions every three hours. A push to this site's `main` builds immediately. To publish between scheduled runs, use **Actions → Publish research notes → Run workflow**. GitHub may pause scheduled workflows in inactive public repositories. The same Actions page lets a maintainer re-enable the schedule.
 
 ## Coverage
+
+[SETI on a Shoestring](https://griboedow.github.io/research/seti-on-a-shoestring/) tests predictions about other stars using public observations. Its [catalog](https://griboedow.github.io/research/seti-on-a-shoestring/catalog/) groups results, methods and earlier work.
 
 [Chua Cantor Spectrum](https://griboedow.github.io/research/chua-cantor-spectrum/) includes the [twenty-five chapters and proofs](https://griboedow.github.io/research/chua-cantor-spectrum/docs/README.html), proof checks and related work. The [spectrum reader](https://griboedow.github.io/research/chua-cantor-spectrum/docs/09-spectrum.html#levels) shows exact prefixes of the frequency ratios from Theorem 9.2. The [phase comparison](https://griboedow.github.io/research/chua-cantor-spectrum/docs/15-twins.html#phase-twins) follows two transverse coordinates through the finite Hilbert approximations of Theorem 15.1. The proof explains the three-dimensional limit. The [prediction chart](https://griboedow.github.io/research/chua-cantor-spectrum/docs/25-prediction.html#prediction-rate) compares optimal exponents for two band-limited signals.
 

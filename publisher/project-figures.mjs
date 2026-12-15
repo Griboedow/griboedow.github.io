@@ -15,6 +15,7 @@ const markdown = new MarkdownIt();
 const companions = {
   'chua-gpu-atlas': 'docs/chua-knot-atlas.md',
   'math-models': 'vehicles/toy-physics/README.md',
+  'seti-on-a-shoestring': 'wobble/findings.md',
 };
 
 function firstReportImage(project, path) {
