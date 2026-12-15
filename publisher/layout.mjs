@@ -7,7 +7,7 @@ let orbit = readFileSync(new URL('../static/assets/ikeda-mark.svg', import.meta.
 export function setSiteBrand(svg) { orbit = svg; }
 export function chaosBrand(portrait) {
   // Reveal the original lab portrait through a brightness matte, not a tracing.
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><desc>Two-ring orbit density from Chaos Attractor Lab, cyclic-13745.</desc><filter id="orbit-matte" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.25 0 0 0 0  0 1.18 0 0 0  0 0 1.05 0 0  0 2 4 0 -.49"/></filter><image width="64" height="64" href="' + portrait + '" filter="url(#orbit-matte)"/></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><desc>Scalloped cavity fan from pulsed optical feedback, Chaos Attractor Lab, Case 45941.</desc><style>.orbit-tint{flood-color:#075d62}@media(prefers-color-scheme:dark){.orbit-tint{flood-color:#75e4c4}}</style><filter id="orbit-matte" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4.5 -1 0 0 5.31" result="matte"/><feFlood class="orbit-tint" flood-color="#075d62" result="ink"/><feComposite in="ink" in2="matte" operator="in"/></filter><image x="0" y="1" width="64" height="62" href="' + portrait + '" filter="url(#orbit-matte)"/></svg>';
 }
 
 export function escape(value) {
@@ -35,7 +35,7 @@ export function documentUrl(repo, path) {
 
 export function layout({ title, description, url, body, math = false, type = 'website', image, index = true, repo, dataset, projectOverview = false }) {
   const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
-  const brandMark = orbit.replace('<svg ', '<svg class="brand-mark" style="background:transparent;flex:none" width="32" height="32" aria-hidden="true" focusable="false" ');
+  const brandMark = orbit.replace('<svg ', '<svg class="brand-mark brand-mark--fan" width="38" height="38" aria-hidden="true" focusable="false" ');
   const topic = url.endsWith('/chua-faq.html') ? ' · Equations, parameters and chaos'
     : url.endsWith('/chua-simulator.html') ? ' · Double scroll and periodic orbits'
     : repo === 'chua-gpu-atlas' && projectOverview ? ' · Periodic orbits, windows and knots' : '';

@@ -101,3 +101,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(max-width:640px) {
   .chua-paper :is(p,li)>span.katex {display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
 }
+
+.brand-mark--fan{width:2.375rem;height:2.375rem;border-radius:0;background:transparent;flex:none}
+@media(max-width:620px){.brand-mark--fan{width:2rem;height:2rem}}

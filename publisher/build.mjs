@@ -15,7 +15,7 @@ import { addTwins } from './twins.mjs';
 import { addSpectrum } from './spectrum.mjs';
 import { loadSources } from './sources.mjs';
 import { renderMarkdown, extractTitle } from './content.mjs';
-import { createFeaturedImages, createThumbnail, featured, readSource } from './featured.mjs';
+import { createFeaturedImages, createThumbnail, readSource } from './featured.mjs';
 import { addAtlas, addCubeDemo } from './atlas.mjs';
 import { withProjectFigures } from './project-figures.mjs';
 import { chuaFigures, linkCards } from './chua.mjs';
@@ -218,11 +218,12 @@ try {
     chuaStudies.get('results/chua-'+path+'.md').description=description;
   }
   const illustrations = await createFeaturedImages(projects, output, cache);
-  const mark = featured.find(item => item.repo === 'chaos-attractor-lab');
   const markProject = slug('griboedow/chaos-attractor-lab');
-  if (mark && markProject) {
+  if (markProject) {
     const raster = join(output, 'assets', 'chaos-brand-source.webp');
-    await createThumbnail(markProject, mark.sourceImage, raster, cache, 64);
+    // Crop the lab's original Case 45941 portrait to the fan, excluding the title and white margins.
+    await createThumbnail(markProject, 'docs/assets/portraits/forms-20261122-fan.png', raster, cache, 96,
+      [0.3135, 0.145, 0.666, 0.909]);
     const icon = chaosBrand('data:image/webp;base64,' + (await readFile(raster)).toString('base64'));
     setSiteBrand(icon);
     await writeFile(join(output, 'assets', 'chaos-brand.svg'), icon);
