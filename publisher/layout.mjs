@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { analyticsScript } from './analytics.mjs';
 
 export const site = 'https://griboedow.github.io';
 const siteName = 'Research & Projects';
-const siteIcon = '/assets/research-orbit.svg';
+const orbit = readFileSync(new URL('../static/assets/research-orbit.svg', import.meta.url), 'utf8').trim();
+const siteIcon = 'data:image/svg+xml,' + encodeURIComponent(orbit);
+const brandMark = orbit.replace('<svg ', '<svg class="brand-mark" width="32" height="32" aria-hidden="true" focusable="false" ');
 
 export function escape(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -93,7 +96,7 @@ ${math ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : ''}
 ${analyticsScript({ url, repo, index })}
 </head><body${spectrum ? ' class="spectrum-study"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="frame"><a href="/" class="brand"><img class="brand-mark" src="${siteIcon}" width="32" height="32" alt="">${escape(siteName)}</a>
+<header class="mast"><div class="frame"><a href="/" class="brand">${brandMark}${escape(siteName)}</a>
 <nav aria-label="Main">${url === '/' ? '' : '<a href="/#projects">Projects</a>'}<a href="https://github.com/Griboedow${repo ? '/' + escape(repo) : ''}">GitHub</a></nav></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="frame"><span>Nikolai Kochkin · ${escape(siteName)}</span><a href="/privacy.html">Privacy</a><a href="https://github.com/Griboedow/griboedow.github.io">Site source</a></div></footer>
